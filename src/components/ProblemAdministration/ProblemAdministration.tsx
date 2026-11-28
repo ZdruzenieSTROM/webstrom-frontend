@@ -96,8 +96,9 @@ type SortKey = 'name' | 'points'
 
 // Empty or incomplete input (e.g. a lone "-") counts as no score
 const parseScore = (input: string): number | null => {
-  if (/^[+-]?$/.test(input)) return null
-  return /^[+-]?\d+$/.test(input) ? Number(input) : Number.NaN
+  const trimmed = input.trim()
+  if (/^[+-]?$/.test(trimmed)) return null
+  return /^[+-]?\d+$/.test(trimmed) ? Number(trimmed) : Number.NaN
 }
 
 const getSolutionName = (solution: SolutionAdministration) =>

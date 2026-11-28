@@ -4,18 +4,21 @@ import {describe, expect, it, vi} from 'vitest'
 
 import {SolutionScoreInput} from './SolutionScoreInput'
 
-const submitScore = (value: string) => {
+const submitScore = (value: string, {badInput = false, savedScore = 1 as number | null} = {}) => {
   const onSubmit = vi.fn()
   render(
     <AdminContext>
-      <Form noValidate defaultValues={{score: 1}} onSubmit={onSubmit}>
+      <Form noValidate defaultValues={{score: savedScore}} onSubmit={onSubmit}>
         <SolutionScoreInput />
         <button type="submit">Uložiť</button>
       </Form>
     </AdminContext>,
   )
 
-  fireEvent.change(screen.getByRole('spinbutton'), {target: {value}})
+  const input = screen.getByRole('spinbutton')
+  // jsdom never reports badInput, so fake what a browser does for unparsable text like a lone "-"
+  Object.defineProperty(input, 'validity', {value: {...(input as HTMLInputElement).validity, badInput}})
+  fireEvent.input(input, {target: {value}})
   fireEvent.click(screen.getByRole('button', {name: 'Uložiť'}))
   return onSubmit
 }
@@ -23,6 +26,16 @@ const submitScore = (value: string) => {
 describe(SolutionScoreInput, () => {
   it.each(['-10', '10', '1.5'])('rejects a score of %s', async (value) => {
     const onSubmit = submitScore(value)
+
+    expect(await screen.findByText('Zadaj celé číslo od -9 do 9.')).toBeVisible()
+    expect(onSubmit).not.toHaveBeenCalled()
+  })
+
+  it.each([
+    ['replacing a saved score', 1],
+    ['typed into an empty field', null],
+  ])('rejects text the browser cannot parse when %s', async (_, savedScore) => {
+    const onSubmit = submitScore('', {badInput: true, savedScore})
 
     expect(await screen.findByText('Zadaj celé číslo od -9 do 9.')).toBeVisible()
     expect(onSubmit).not.toHaveBeenCalled()

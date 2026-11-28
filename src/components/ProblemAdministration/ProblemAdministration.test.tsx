@@ -103,7 +103,8 @@ describe('ProblemAdministration', () => {
     expect(screen.queryByRole('alert')).not.toBeInTheDocument()
 
     await user.clear(aliceInput)
-    await user.type(aliceInput, '-9')
+    // Surrounding spaces, e.g. from a pasted spreadsheet cell, are ignored
+    await user.type(aliceInput, ' -9 ')
     expect(aliceInput).not.toHaveAttribute('aria-invalid')
     expect(saveButton).toBeEnabled()
 
