@@ -2,6 +2,7 @@ import {WarningAmber} from '@mui/icons-material'
 import {Alert, Box, Button, Card, CardContent, CircularProgress, Stack, Typography} from '@mui/material'
 import {FC, useEffect, useMemo, useRef, useState} from 'react'
 import {
+  BooleanInput,
   CheckboxGroupInput,
   Form,
   NumberInput,
@@ -49,6 +50,7 @@ type SemesterRecord = {
   start: string
   end: string
   late_tags: number[]
+  is_public: boolean
 }
 
 type FormValues = {
@@ -59,6 +61,7 @@ type FormValues = {
   late_tags?: number[]
   start?: string
   end?: string
+  is_public?: boolean
   series_1_deadline?: string
   series_2_deadline?: string
 }
@@ -191,6 +194,7 @@ const FormBody: FC = () => {
               start: values.start,
               end: values.end,
               late_tags: values.late_tags ?? [],
+              is_public: values.is_public ?? true,
             },
           })
           semesterId = data.id
@@ -323,6 +327,7 @@ const FormBody: FC = () => {
           />
         </ReferenceArrayInput>
         <MyDateTimeInput source="start" validate={required()} disabled={semesterLocked} />
+        <BooleanInput source="is_public" defaultValue={true} disabled={semesterLocked} />
       </Box>
 
       <Typography variant="body1" component="h3" sx={{mb: 1, mt: 2, fontWeight: 700}}>

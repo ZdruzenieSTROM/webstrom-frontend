@@ -35,6 +35,7 @@ export const SemesterShow: FC = () => {
             <DateTimeField source="start" />
             <DateTimeField source="end" />
             <BooleanField source="complete" />
+            <BooleanField source="is_public" />
           </SimpleShowLayout>
         </Tab>
         <Tab label="content.labels.series">
