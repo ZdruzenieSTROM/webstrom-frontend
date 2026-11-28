@@ -1,5 +1,6 @@
 import {FC} from 'react'
 import {
+  BooleanInput,
   CheckboxGroupInput,
   NumberInput,
   ReferenceArrayInput,
@@ -28,6 +29,7 @@ export const SemesterCreate: FC = () => (
       <TextInput source="school_year" helperText="content.helpers.school_year" />
       <MyDateTimeInput source="start" validate={required()} />
       <MyDateTimeInput source="end" validate={[required(), validateDateAfter('start')]} />
+      <BooleanInput source="is_public" defaultValue={true} />
       <ReferenceArrayInput source="late_tags" reference="competition/late-tag">
         <CheckboxGroupInput
           label="resources.competition/semester.fields.late_tags"

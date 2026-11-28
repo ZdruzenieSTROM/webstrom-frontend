@@ -42,6 +42,7 @@ export const SemesterList: FC = () => (
       <DateTimeField source="start" />
       <DateTimeField source="end" />
       <BooleanField source="complete" sortable={false} />
+      <BooleanField source="is_public" sortable={false} />
       <FunctionField<RaRecord>
         source="series_set"
         render={(record) => record && <span>{record['series_set']?.length}</span>}

@@ -94,6 +94,7 @@ export const sk_SK = {
         start: 'Začiatok',
         end: 'Koniec',
         complete: 'Výsledky uzavreté',
+        is_public: 'Zverejnený',
         series_set: 'Série',
         publication_set: 'Publikácie',
         late_tags: 'Omeškania',
