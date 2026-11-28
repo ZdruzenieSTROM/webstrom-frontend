@@ -51,13 +51,16 @@ const ButtonContent: FC<{kind: ButtonKind; label?: string}> = ({kind, label}) =>
 
 // Disabled (grey, not clickable) when there is no href.
 // compact: narrower side padding on xs, so three buttons fit on one line of a 320px phone
+// placeholder: invisible empty space of the button's width (an empty cell in a table of buttons),
+// hidden from screen readers and not focusable
 export const ArchiveButton: FC<{
   kind: ButtonKind
   href?: string
   label?: string
   compact?: boolean
-}> = ({kind, href, label, compact = false}) => {
-  return (
+  placeholder?: boolean
+}> = ({kind, href, label, compact = false, placeholder = false}) => {
+  const button = (
     <Link
       variant="button2"
       disabled={!href}
@@ -66,6 +69,14 @@ export const ArchiveButton: FC<{
     >
       <ButtonContent kind={kind} label={label} />
     </Link>
+  )
+
+  if (!placeholder) return button
+
+  return (
+    <Box aria-hidden sx={{display: 'flex', visibility: 'hidden'}}>
+      {button}
+    </Box>
   )
 }
 
