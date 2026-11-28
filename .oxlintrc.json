@@ -30,9 +30,6 @@
     "browser": true
   },
   "settings": {
-    "react": {
-      "version": "19.2"
-    },
     "vitest": {
       "typecheck": true
     }
