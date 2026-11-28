@@ -1,9 +1,9 @@
 import {Stack, Typography} from '@mui/material'
 import {useMutation, useQuery, useQueryClient} from '@tanstack/react-query'
-import {FC, useState} from 'react'
+import {CSSProperties, FC, useState} from 'react'
 
 import {apiOptions} from '@/api/api'
-import {CommentState} from '@/types/api/competition'
+import {Comment, CommentState} from '@/types/api/competition'
 import {AuthContainer} from '@/utils/AuthContainer'
 import {formatDateTime} from '@/utils/formatDate'
 import {useHasPermissions} from '@/utils/useHasPermissions'
@@ -12,6 +12,15 @@ import {useProfile} from '@/utils/useProfile'
 import {Button} from '../Clickable/Button'
 import {Dialog} from '../Dialog/Dialog'
 import {Loading} from '../Loading/Loading'
+
+// only vertical resize, so the textarea can't be dragged wider than the dialog
+const textareaStyle: CSSProperties = {
+  width: '100%',
+  height: '60px',
+  border: '3px solid black',
+  boxSizing: 'border-box',
+  resize: 'vertical',
+}
 
 interface DiscussionProps {
   problemId?: number
@@ -60,12 +69,20 @@ export const Discussion: FC<DiscussionProps> = ({problemId, invalidateSeriesQuer
     },
   })
 
+  const openHiddenResponse = (comment: Comment) => {
+    sethiddenResponseDialogId(comment.id)
+    setHiddenResponseText(comment.hidden_response ?? '')
+  }
+  const closeHiddenResponse = () => {
+    sethiddenResponseDialogId(undefined)
+    setHiddenResponseText('')
+  }
+
   const {mutate: hideComment, isPending: isHideCommentPending} = useMutation({
     ...apiOptions.competition.comment.hide(),
     onSuccess: () => {
       invalidateCommentsAndCount()
-      sethiddenResponseDialogId(undefined)
-      setHiddenResponseText('')
+      closeHiddenResponse()
     },
   })
 
@@ -171,17 +188,24 @@ export const Discussion: FC<DiscussionProps> = ({problemId, invalidateSeriesQuer
                   {hiddenResponseDialogId === comment.id ? (
                     <Stack mt={1} mb={4} gap={1}>
                       <textarea
-                        style={{width: '100%', height: '60px', border: '3px solid black'}}
+                        style={textareaStyle}
                         value={hiddenResponseText}
                         onChange={handleHiddenResponseChange}
                       />
-                      <Stack alignSelf="end">
+                      <Stack gap={1} alignSelf="end" direction="row">
                         <Button
                           onClick={() => hideComment({commentId: comment.id, hiddenResponse: hiddenResponseText})}
                           variant="button3"
-                          disabled={!hiddenResponseText || isHideCommentPending}
+                          disabled={
+                            !hiddenResponseText ||
+                            hiddenResponseText === comment.hidden_response ||
+                            isHideCommentPending
+                          }
                         >
-                          Odpovedať na príspevok
+                          {comment.state === CommentState.Hidden ? 'Uložiť odpoveď' : 'Odpovedať na príspevok'}
+                        </Button>
+                        <Button onClick={closeHiddenResponse} variant="button3">
+                          Zrušiť
                         </Button>
                       </Stack>
                     </Stack>
@@ -197,9 +221,9 @@ export const Discussion: FC<DiscussionProps> = ({problemId, invalidateSeriesQuer
                           Zverejniť
                         </Button>
                       )}
-                      {comment.state !== CommentState.Hidden && hasPermissions && (
-                        <Button onClick={() => sethiddenResponseDialogId(comment.id)} variant="button3">
-                          Skryť
+                      {hasPermissions && (
+                        <Button onClick={() => openHiddenResponse(comment)} variant="button3">
+                          {comment.state === CommentState.Hidden ? 'Upraviť odpoveď' : 'Skryť'}
                         </Button>
                       )}
                       {/* veduci moze zmazat svoj komentar v hocijakom stave, ucastnik moze zmazat svoj nepublishnuty komentar */}
@@ -218,11 +242,7 @@ export const Discussion: FC<DiscussionProps> = ({problemId, invalidateSeriesQuer
         <Stack gap={1}>
           {isAuthed ? (
             <>
-              <textarea
-                style={{width: '100%', height: '60px', border: '3px solid black'}}
-                value={commentText}
-                onChange={handleCommentChange}
-              />
+              <textarea style={textareaStyle} value={commentText} onChange={handleCommentChange} />
               <Stack alignSelf="end">
                 <Button
                   variant="button2"
