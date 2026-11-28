@@ -11,7 +11,8 @@ export const cleanPostMarkdown = (value: string) => value.replaceAll(/\\\(|\\\)/
 const parser = unified().use(remarkParse).use(remarkGfm).use(remarkMath)
 
 const collectLinks = (node: Nodes, acc: string[]) => {
-  if (node.type === 'link') acc.push(node.url)
+  // e-maily (GFM ich autolinkuje na mailto:) do textu prispevku patria, nevarujeme kvoli nim
+  if (node.type === 'link' && !node.url.startsWith('mailto:')) acc.push(node.url)
   if ('children' in node) for (const child of node.children) collectLinks(child, acc)
 }
 

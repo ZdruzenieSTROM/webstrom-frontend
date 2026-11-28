@@ -21,4 +21,9 @@ describe('findMarkdownLinks', () => {
     expect(findMarkdownLinks('Viac na www.strom.sk')).toStrictEqual(['http://www.strom.sk'])
     expect(findMarkdownLinks('Viac na <https://strom.sk>')).toStrictEqual(['https://strom.sk'])
   })
+
+  it('ignores e-mail addresses', () => {
+    expect(findMarkdownLinks('Napíš na info@strom.sk')).toStrictEqual([])
+    expect(findMarkdownLinks('Napíš na [nás](mailto:info@strom.sk)')).toStrictEqual([])
+  })
 })
