@@ -1,5 +1,5 @@
-import {Stack, Typography} from '@mui/material'
-import {FC, useState} from 'react'
+import {Box, Stack, Typography} from '@mui/material'
+import {FC, Fragment, useState} from 'react'
 
 import {Button} from '@/components/Clickable/Button'
 import {Link} from '@/components/Clickable/Link'
@@ -13,16 +13,33 @@ type ProfileLineInput = {
   value?: string
 }
 
+// lets long e-mails wrap after "@" and before "."
+const withBreakOpportunities = (text: string) =>
+  text.split(/(?=\.)|(?<=@)/).map((part, index) => (
+    <Fragment key={index}>
+      {index > 0 && <wbr />}
+      {part}
+    </Fragment>
+  ))
+
+// label above value on phones, label and value as grid cells from `sm` up
 const ProfileLine: FC<ProfileLineInput> = ({label, value}) => {
   return (
-    <Stack direction={'row'} gap={1}>
+    <Box sx={{display: {xs: 'flex', sm: 'contents'}, flexDirection: 'column', gap: 0.5}}>
       <Typography variant="h2" component="span">
         {label}
       </Typography>
-      <Typography variant="h2" fontStyle="normal" fontWeight="400" textTransform="none" component="span">
-        {value}
+      <Typography
+        variant="h2"
+        fontStyle="normal"
+        fontWeight="400"
+        textTransform="none"
+        component="span"
+        sx={{minWidth: 0, overflowWrap: 'anywhere'}}
+      >
+        {value && withBreakOpportunities(value)}
       </Typography>
-    </Stack>
+    </Box>
   )
 }
 
@@ -39,7 +56,14 @@ export const ProfileDetail: FC = () => {
 
   return (
     <Stack>
-      <Stack gap={4}>
+      <Box
+        sx={{
+          display: 'grid',
+          gridTemplateColumns: {xs: 'minmax(0, 1fr)', sm: 'max-content minmax(0, 1fr)'},
+          columnGap: 2,
+          rowGap: {xs: 3, sm: 4},
+        }}
+      >
         <ProfileLine label={'meno'} value={profile?.first_name || '-'} />
         <ProfileLine label={'priezvisko'} value={profile?.last_name || '-'} />
         <ProfileLine label={'e-mail'} value={profile?.email || '-'} />
@@ -47,7 +71,7 @@ export const ProfileDetail: FC = () => {
         <ProfileLine label={'ročník'} value={profile?.grade_name || '-'} />
         <ProfileLine label={'tel. č.'} value={profile?.phone || '-'} />
         <ProfileLine label={'tel. č. na rodiča'} value={profile?.parent_phone || '-'} />
-      </Stack>
+      </Box>
       <Stack direction="row" justifyContent="flex-end" mt={3} gap={4}>
         <Link variant="button2" href={`/${seminar}/profil/uprava`}>
           Upraviť údaje
