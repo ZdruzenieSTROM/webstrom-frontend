@@ -8,6 +8,7 @@ import remarkGfm from 'remark-gfm'
 import remarkMath from 'remark-math'
 
 import {firaMath} from '@/theme/font'
+import {texDelimitersToDollars} from '@/utils/texDelimiters'
 
 import {katexMacros} from './katexMacros'
 import {H1, H2, H3, MarkdownLink, Ol, P, Table, Td, Th, Ul} from './Texts'
@@ -19,11 +20,8 @@ type MarkdownProps = {
 
 const Empty: FC = () => <></>
 
-const clean = (value: string) =>
-  value.replaceAll(/\\\((.+?)\\\)/gs, (_, expr) => `$${expr}$`).replaceAll(/\\\[(.+?)\\]/gs, (_, expr) => `$$${expr}$$`)
-
 export const Markdown: FC<MarkdownProps> = ({content}) => {
-  const cleanContent = content ? clean(content) : ''
+  const cleanContent = content ? texDelimitersToDollars(content) : ''
 
   return (
     <Box
