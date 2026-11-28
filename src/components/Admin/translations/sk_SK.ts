@@ -243,7 +243,8 @@ export const sk_SK = {
       school_year: 'napr. 2023/2024',
       late_tags: 'Ako neskoro po termíne môže riešiteľ odovzdávať?',
       registration_url: 'Zadávaj v tvare https://prihlasky.strom.sk/xxx',
-      image_formats: 'Povolené iba obrázkové formáty .jpeg, .jpg a .png',
+      problem_image_formats: 'Nahraj JPG, PNG alebo jednostranové PDF.',
+      problem_image_converting: 'Prebieha prevod PDF na obrázok…',
       timezone: 'Časy uvádzaj v časovom pásme Europe/Bratislava',
       school_name: 'Oficiálny názov školy. Napr. Gymnázium Jura Hronca',
       school_zip_code: 'PSČ školy',
@@ -337,6 +338,12 @@ export const sk_SK = {
     notifications: {
       record_created: 'Záznam bol vytvorený',
       record_saved: 'Záznam bol uložený',
+      problem_image: {
+        read_error: 'Súbor sa nepodarilo načítať. Skús ho vybrať znova.',
+        single_file: 'Vyber jeden súbor.',
+        conversion_error: 'PDF sa nepodarilo previesť na obrázok. Skús nahrať iné PDF, JPG alebo PNG.',
+        single_page: 'Nahraj PDF s jednou stranou.',
+      },
       series_latex_import: {
         saved: 'Uložené úlohy: %{count} z %{total}',
         error: 'Úloha %{order}: %{message}',
