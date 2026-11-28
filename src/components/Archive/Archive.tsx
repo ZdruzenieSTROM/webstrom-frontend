@@ -1,13 +1,16 @@
 import {ExpandMore} from '@mui/icons-material'
 import {Accordion, AccordionDetails, AccordionSummary, Stack, Typography} from '@mui/material'
 import {useQuery} from '@tanstack/react-query'
-import {FC} from 'react'
+import {FC, useState} from 'react'
 
 import {apiOptions} from '@/api/api'
+import {Button} from '@/components/Clickable/Button'
 import {Event, PublicationTypes} from '@/types/api/competition'
 import {useSeminarInfo} from '@/utils/useSeminarInfo'
 
 import {ArchiveButton, ArchiveRow} from './ArchiveRow'
+
+const VISIBLE_ARCHIVE_YEARS = 10
 
 type YearGroup = {
   year: number
@@ -73,10 +76,14 @@ export const Archive: FC = () => {
 
   const {data: eventList = []} = useQuery(apiOptions.competition.event.list(seminarId))
   const yearGroups = getYearGroups(eventList)
+  // No key reset needed: each seminar has its own page component, so switching seminars remounts this component
+  const [showAllYears, setShowAllYears] = useState<boolean>(false)
+  // yearGroups are sorted from the newest
+  const visibleYearGroups = showAllYears ? yearGroups : yearGroups.slice(0, VISIBLE_ARCHIVE_YEARS)
 
   return (
     <Stack gap={1}>
-      {yearGroups.map((group, index) => (
+      {visibleYearGroups.map((group, index) => (
         <Accordion
           key={group.year}
           defaultExpanded={index === 0}
@@ -123,6 +130,13 @@ export const Archive: FC = () => {
           </AccordionDetails>
         </Accordion>
       ))}
+      {!showAllYears && yearGroups.length > VISIBLE_ARCHIVE_YEARS && (
+        <Stack direction="row" justifyContent="flex-end">
+          <Button type="button" variant="button2" onClick={() => setShowAllYears(true)}>
+            Zobraziť staršie
+          </Button>
+        </Stack>
+      )}
     </Stack>
   )
 }
