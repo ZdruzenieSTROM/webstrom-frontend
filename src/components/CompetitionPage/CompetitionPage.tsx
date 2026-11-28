@@ -32,7 +32,7 @@ const TABOR_TYPE_IDS = [2] // 2 tábor
 // Competitions whose event `year` is not a ročník, so the history title shows only the school year
 const NO_YEAR_COMPETITION_IDS = new Set([7]) // 7 TMM: `year` holds the calendar year, the ročník is unknown
 
-// table: Zadania, Brožúra and Poradie columns with empty space for a missing file
+// table: Zadania, Brožúra and Poradie columns with empty space for a missing file on sm and up (none on xs)
 // photosOnly: no publications, an event without a gallery shows only its title
 // In both modes Fotky is one button per gallery, nothing when the event has no gallery
 type HistoryMode = 'table' | 'photosOnly'
@@ -156,7 +156,8 @@ export const CompetitionPage: FC<CompetitionPageProps> = ({
           const hasGalleries = event.galleries.length > 0
           // An event with galleries but no publications yet (e.g. photos uploaded right after the event) keeps the
           // three placeholders on sm and up, so Fotky stays in its own column instead of moving to the Poradie column.
-          // On xs every group has its own line, so the all placeholder group is hidden to avoid an empty line
+          // On xs placeholders take no space and every group has its own line, so the all placeholder group is hidden
+          // to avoid an empty line
           const showPublications = hasPublications || (historyMode === 'table' && hasGalleries)
 
           return (
