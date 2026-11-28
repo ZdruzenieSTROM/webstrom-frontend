@@ -68,7 +68,7 @@ const getHistoryTitle = (event: Event, competitionName: string, showYear: boolea
 }
 
 // On mobile every group gets its own right aligned line: title, publications, galleries
-const historyButtonGroupSx: SxProps<Theme> = {flexBasis: {xs: '100%', sm: 'auto'}, justifyContent: 'flex-end'}
+const historyButtonGroupSx = {flexBasis: {xs: '100%', sm: 'auto'}, justifyContent: 'flex-end'} satisfies SxProps<Theme>
 
 export const CompetitionPage: FC<CompetitionPageProps> = ({
   competition: {
@@ -154,6 +154,10 @@ export const CompetitionPage: FC<CompetitionPageProps> = ({
               : []
           const hasPublications = publications.some(({file}) => file)
           const hasGalleries = event.galleries.length > 0
+          // An event with galleries but no publications yet (e.g. photos uploaded right after the event) keeps the
+          // three placeholders on sm and up, so Fotky stays in its own column instead of moving to the Poradie column.
+          // On xs every group has its own line, so the all placeholder group is hidden to avoid an empty line
+          const showPublications = hasPublications || (historyMode === 'table' && hasGalleries)
 
           return (
             <ArchiveRow
@@ -171,8 +175,17 @@ export const CompetitionPage: FC<CompetitionPageProps> = ({
                 columnGap: {sm: 1},
               }}
             >
-              {hasPublications && (
-                <Stack direction="row" flexWrap={{xs: 'wrap', sm: 'nowrap'}} gap={0.5} sx={historyButtonGroupSx}>
+              {showPublications && (
+                <Stack
+                  direction="row"
+                  flexWrap={{xs: 'wrap', sm: 'nowrap'}}
+                  gap={0.5}
+                  sx={
+                    hasPublications
+                      ? historyButtonGroupSx
+                      : {...historyButtonGroupSx, display: {xs: 'none', sm: 'flex'}}
+                  }
+                >
                   {publications.map(({type, kind, file}) => (
                     <ArchiveButton
                       compact
