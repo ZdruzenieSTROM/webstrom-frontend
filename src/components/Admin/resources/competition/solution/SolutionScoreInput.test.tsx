@@ -4,7 +4,10 @@ import {describe, expect, it, vi} from 'vitest'
 
 import {SolutionScoreInput} from './SolutionScoreInput'
 
-const submitScore = (value: string, {badInput = false, savedScore = 1 as number | null} = {}) => {
+const submitScore = (
+  value: string,
+  {badInput = false, savedScore = 1}: {badInput?: boolean; savedScore?: number | null} = {},
+) => {
   const onSubmit = vi.fn()
   render(
     <AdminContext>
