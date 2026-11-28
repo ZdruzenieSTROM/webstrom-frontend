@@ -11,8 +11,9 @@ const getByPath = (values: unknown, path: string): unknown => {
 // RA field validator pre "end" input - overi, ze hodnota je neskor ako datum v `startSource`.
 // `startSource` moze byt nested (napr. 'registration_link.start').
 // Ak niektora hodnota chyba, nevalidujeme (to riesi `required()`).
+// `message` je kluc z `Admin/translations/sk_SK.ts`, RA ho prelozi pri zobrazeni chyby.
 export const validateDateAfter =
-  (startSource: string, message = 'Koniec musí byť neskôr ako začiatok.'): Validator =>
+  (startSource: string, message = 'content.validation.date_after'): Validator =>
   (value, allValues) => {
     const start = getByPath(allValues, startSource)
     if (!value || !start) return undefined
