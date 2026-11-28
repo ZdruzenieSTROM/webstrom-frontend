@@ -5,8 +5,6 @@ import {describe, expect, it} from 'vitest'
 
 import {splitZadania} from './splitZadania'
 
-// the path is built from this test file's directory, not from input
-// eslint-disable-next-line security/detect-non-literal-fs-filename
 const zadania1 = readFileSync(path.join(import.meta.dirname, '__fixtures__/STROM-51-Z-zadania1.tex'), 'utf8')
 
 describe(splitZadania, () => {
