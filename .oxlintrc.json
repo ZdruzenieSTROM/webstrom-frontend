@@ -17,7 +17,8 @@
     {
       "name": "next-js",
       "specifier": "@next/eslint-plugin-next"
-    }
+    },
+    "eslint-plugin-regexp"
   ],
   "categories": {
     "correctness": "off"
@@ -578,13 +579,13 @@
     "typescript/prefer-for-of": "error",
     "promise/no-return-in-finally": "warn",
     "react/require-render-return": "error",
-    "unicorn-js/better-regex": [
-      "warn",
+    "unicorn-js/expiring-todo-comments": [
+      "error",
       {
-        "sortCharacterClasses": true
+        "checkDates": true,
+        "checkDatesOnPullRequests": false
       }
     ],
-    "unicorn-js/expiring-todo-comments": "error",
     "unicorn-js/no-unnecessary-polyfills": "error",
     "unicorn-js/prefer-switch": "error",
     "@stylistic/spaced-comment": [
@@ -632,7 +633,19 @@
     ],
     "n/process-exit-as-throw": "error",
     "n/hashbang": "error",
-    "n/no-process-exit": "error"
+    "n/no-process-exit": "error",
+    "regexp/prefer-d": "warn",
+    "regexp/prefer-w": "warn",
+    "regexp/prefer-plus-quantifier": "warn",
+    "regexp/prefer-star-quantifier": "warn",
+    "regexp/prefer-question-quantifier": "warn",
+    "regexp/prefer-range": "warn",
+    "regexp/prefer-character-class": "warn",
+    "regexp/no-dupe-characters-character-class": "warn",
+    "regexp/no-useless-character-class": "warn",
+    "regexp/no-useless-non-capturing-group": "warn",
+    "regexp/no-useless-two-nums-quantifier": "warn",
+    "regexp/no-useless-range": "warn"
   },
   "overrides": [
     {
