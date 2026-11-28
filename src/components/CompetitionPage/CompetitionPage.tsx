@@ -29,6 +29,9 @@ const HISTORY_PUBLICATIONS = [
 const SUTAZ_TYPE_IDS = [1] // 1 súťaž (Jednodňová tímová súťaž)
 const TABOR_TYPE_IDS = [2] // 2 tábor
 
+// Competitions whose event `year` is not a ročník, so the history title shows only the school year
+const NO_YEAR_COMPETITION_IDS = new Set([7]) // 7 TMM: `year` holds the calendar year, the ročník is unknown
+
 // table: Zadania, Brožúra and Poradie columns with empty space for a missing file
 // photosOnly: no publications, an event without a gallery shows only its title
 // In both modes Fotky is one button per gallery, nothing when the event has no gallery
@@ -52,11 +55,12 @@ const getHistoryMode = (competitionTypeId: number | undefined, historyEvents: Ev
   return hasPublications ? 'table' : 'photosOnly'
 }
 
-// e.g. "22. ročník \u2013 2023/2024 (Prešovský)", same separator as /archiv year headings
-const getHistoryTitle = (event: Event, competitionName: string) => {
-  const yearLabel = [event.year === null ? null : `${event.year}. ročník`, event.school_year]
-    .filter(Boolean)
-    .join(' \u2013 ')
+// e.g. "22. ročník \u2013 2023/2024 (Prešovský)", same separator as /archiv year headings.
+// Without a ročník (showYear false) e.g. "TMM \u2013 2025/2026"
+const getHistoryTitle = (event: Event, competitionName: string, showYear: boolean) => {
+  const yearLabel = showYear
+    ? [event.year === null ? null : `${event.year}. ročník`, event.school_year].filter(Boolean).join(' \u2013 ')
+    : event.school_year && `${competitionName} \u2013 ${event.school_year}`
 
   if (!yearLabel) return event.additional_name || competitionName
 
@@ -68,6 +72,7 @@ const historyButtonGroupSx: SxProps<Theme> = {flexBasis: {xs: '100%', sm: 'auto'
 
 export const CompetitionPage: FC<CompetitionPageProps> = ({
   competition: {
+    id,
     competition_type,
     name,
     who_can_participate,
@@ -83,6 +88,7 @@ export const CompetitionPage: FC<CompetitionPageProps> = ({
   const rulesLink = rules && `${router.asPath}/pravidla`
   const [showAllHistory, setShowAllHistory] = useState<boolean>(false)
   const historyMode = getHistoryMode(competition_type?.id, history_events)
+  const showHistoryYear = !NO_YEAR_COMPETITION_IDS.has(id)
   // history_events come from BE ordered from the newest
   const visibleHistoryEvents = showAllHistory ? history_events : history_events.slice(0, VISIBLE_HISTORY_EVENTS)
 
@@ -152,7 +158,7 @@ export const CompetitionPage: FC<CompetitionPageProps> = ({
           return (
             <ArchiveRow
               key={event.id}
-              label={getHistoryTitle(event, name)}
+              label={getHistoryTitle(event, name, showHistoryYear)}
               labelVariant="h2"
               sx={{flexWrap: {xs: 'wrap', sm: 'nowrap'}}}
               labelSx={{flex: {xs: '1 1 100%', sm: '0 1 auto'}}}
