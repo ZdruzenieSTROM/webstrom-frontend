@@ -1,5 +1,5 @@
 import {Box, Stack, Typography} from '@mui/material'
-import {FC, Fragment, useState} from 'react'
+import {FC, Fragment, ReactNode, useState} from 'react'
 
 import {Button} from '@/components/Clickable/Button'
 import {Link} from '@/components/Clickable/Link'
@@ -10,11 +10,11 @@ import {PasswordChangeDialog} from './PasswordChangeForm'
 
 type ProfileLineInput = {
   label: string
-  value?: string
+  value: ReactNode
 }
 
-// lets long e-mails wrap after "@" and before "."
-const withBreakOpportunities = (text: string) =>
+// lets a long e-mail wrap after "@" and before "."; not for other values, where "M. R." would break before the dot
+const emailWithBreakOpportunities = (text: string) =>
   text.split(/(?=\.)|(?<=@)/).map((part, index) => (
     <Fragment key={index}>
       {index > 0 && <wbr />}
@@ -37,7 +37,7 @@ const ProfileLine: FC<ProfileLineInput> = ({label, value}) => {
         component="span"
         sx={{minWidth: 0, overflowWrap: 'anywhere'}}
       >
-        {value && withBreakOpportunities(value)}
+        {value}
       </Typography>
     </Box>
   )
@@ -66,7 +66,7 @@ export const ProfileDetail: FC = () => {
       >
         <ProfileLine label={'meno'} value={profile?.first_name || '-'} />
         <ProfileLine label={'priezvisko'} value={profile?.last_name || '-'} />
-        <ProfileLine label={'e-mail'} value={profile?.email || '-'} />
+        <ProfileLine label={'e-mail'} value={profile?.email ? emailWithBreakOpportunities(profile.email) : '-'} />
         <ProfileLine label={'škola'} value={profile?.school.verbose_name || '-'} />
         <ProfileLine label={'ročník'} value={profile?.grade_name || '-'} />
         <ProfileLine label={'tel. č.'} value={profile?.phone || '-'} />
