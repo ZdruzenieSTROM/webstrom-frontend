@@ -12,12 +12,16 @@ import {
   TextField,
   Typography,
 } from '@mui/material'
-import {FC, useEffect, useMemo, useState} from 'react'
+import {Dispatch, FC, SetStateAction, useEffect, useMemo, useState} from 'react'
 import {Confirm, useTranslate} from 'react-admin'
 
+import {
+  convertProblemImagePdf,
+  isPdfFile,
+  problemImageAccept,
+} from '@/components/Admin/custom/file-handling/problemImageFile'
 import {SitePreview} from '@/components/Admin/custom/SitePreview'
 import {ProblemContent} from '@/components/Problems/ProblemContent'
-import {Accept} from '@/utils/dropzoneAccept'
 
 import {emptyDraft, ImportDraft, ImportRow, isBlank, rowsToSave, RowToSave, SeriesImportPlan} from './planSeriesImport'
 
@@ -27,7 +31,7 @@ type ProblemsImportDialogProps = {
   seriesOrder: number
   plan: SeriesImportPlan
   draft: ImportDraft
-  onDraftChange: (draft: ImportDraft) => void
+  onDraftChange: Dispatch<SetStateAction<ImportDraft>>
   confirmLabel: string
   onConfirm: (rows: RowToSave[]) => void
   busy?: boolean
@@ -48,6 +52,15 @@ export const ProblemsImportDialog: FC<ProblemsImportDialogProps> = ({
   createdOrders,
 }) => {
   const translate = useTranslate()
+  const [imageErrors, setImageErrors] = useState<ReadonlyMap<number, string>>(() => new Map())
+  // the parents close the dialog in several ways, so a failed conversion's error is dropped on any close
+  const [wasOpen, setWasOpen] = useState(open)
+  if (open !== wasOpen) {
+    setWasOpen(open)
+    if (!open) setImageErrors(new Map())
+  }
+  const [convertingOrder, setConvertingOrder] = useState<number>()
+  const converting = convertingOrder !== undefined
   const latexLocked = (createdOrders?.size ?? 0) > 0
   // a new file while there are edits or attached images waits here until the editor confirms losing them
   const [pendingLatex, setPendingLatex] = useState<string>()
@@ -59,6 +72,7 @@ export const ProblemsImportDialog: FC<ProblemsImportDialogProps> = ({
     // skips, edits, files and open fields are keyed by order, so they must not carry over to another file
     onDraftChange({...emptyDraft, latex})
     setEditingOrders(new Set())
+    setImageErrors(new Map())
   }
 
   const handleLatexChange = (latex: string) => {
@@ -80,11 +94,40 @@ export const ProblemsImportDialog: FC<ProblemsImportDialogProps> = ({
     onDraftChange({...draft, edits: next})
   }
 
-  const setFile = (order: number, file: File | undefined) => {
-    const next = new Map(draft.files)
-    if (file) next.set(order, file)
-    else next.delete(order)
-    onDraftChange({...draft, files: next})
+  // an updater, because a PDF is set after its conversion and must not overwrite the draft from before it
+  const setFile = (order: number, file: File | undefined) =>
+    onDraftChange((current) => {
+      const next = new Map(current.files)
+      if (file) next.set(order, file)
+      else next.delete(order)
+      return {...current, files: next}
+    })
+
+  const setImageError = (order: number, message?: string) => {
+    setImageErrors((current) => {
+      const next = new Map(current)
+      if (message) next.set(order, message)
+      else next.delete(order)
+      return next
+    })
+  }
+
+  const handleFileChange = async (order: number, file: File | undefined) => {
+    if (converting) return
+    setImageError(order)
+    if (!file || !isPdfFile(file)) {
+      setFile(order, file)
+      return
+    }
+
+    setConvertingOrder(order)
+    try {
+      setFile(order, await convertProblemImagePdf(file))
+    } catch (error) {
+      setImageError(order, (error as Error).message)
+    } finally {
+      setConvertingOrder(undefined)
+    }
   }
 
   const toggleEditing = (order: number) =>
@@ -96,7 +139,7 @@ export const ProblemsImportDialog: FC<ProblemsImportDialogProps> = ({
     })
 
   return (
-    <Dialog open={open} onClose={onClose} fullWidth maxWidth="lg">
+    <Dialog open={open} onClose={converting ? undefined : onClose} fullWidth maxWidth="lg">
       <DialogTitle>{translate('content.latex_import.series_title', {series: seriesOrder})}</DialogTitle>
       <DialogContent sx={{display: 'flex', flexDirection: 'column', gap: 2}}>
         <TextField
@@ -105,7 +148,7 @@ export const ProblemsImportDialog: FC<ProblemsImportDialogProps> = ({
             latexLocked ? 'content.latex_import.latex_locked' : 'content.latex_import.series_latex_helper',
           )}
           value={draft.latex}
-          disabled={latexLocked}
+          disabled={latexLocked || converting}
           onChange={(event) => handleLatexChange(event.target.value)}
           multiline
           minRows={4}
@@ -144,14 +187,19 @@ export const ProblemsImportDialog: FC<ProblemsImportDialogProps> = ({
             created={createdOrders?.has(row.order) ?? false}
             onSkippedChange={(skipped) => setSkipped(row.order, skipped)}
             onMarkdownChange={(markdown) => setEdit(row, markdown)}
-            onFileChange={(file) => setFile(row.order, file)}
+            locked={converting}
+            converting={convertingOrder === row.order}
+            imageError={imageErrors.get(row.order)}
+            onFileChange={(file) => void handleFileChange(row.order, file)}
             onToggleEditing={() => toggleEditing(row.order)}
           />
         ))}
       </DialogContent>
       <DialogActions>
-        <Button onClick={onClose}>{translate('ra.action.cancel')}</Button>
-        <Button variant="contained" onClick={() => onConfirm(rows)} disabled={busy || rows.length === 0}>
+        <Button onClick={onClose} disabled={converting}>
+          {translate('ra.action.cancel')}
+        </Button>
+        <Button variant="contained" onClick={() => onConfirm(rows)} disabled={busy || converting || rows.length === 0}>
           {confirmLabel}
         </Button>
       </DialogActions>
@@ -177,6 +225,9 @@ type ImportRowCardProps = {
   file?: File
   editing: boolean
   created: boolean
+  locked: boolean
+  converting: boolean
+  imageError?: string
   onSkippedChange: (skipped: boolean) => void
   onMarkdownChange: (markdown: string) => void
   onFileChange: (file: File | undefined) => void
@@ -191,6 +242,9 @@ const ImportRowCard: FC<ImportRowCardProps> = ({
   file,
   editing,
   created,
+  locked,
+  converting,
+  imageError,
   onSkippedChange,
   onMarkdownChange,
   onFileChange,
@@ -201,6 +255,7 @@ const ImportRowCard: FC<ImportRowCardProps> = ({
   // the LaTeX names the picture it expects; a picked file or one the problem already has makes the hint moot
   const missingImages = file || row.existing?.image ? [] : row.images
   const blank = !created && isBlank({markdown})
+  const actionsDisabled = skipped || created || locked
 
   return (
     <Box sx={{border: 1, borderColor: 'divider', borderRadius: 1, p: 2}}>
@@ -213,7 +268,7 @@ const ImportRowCard: FC<ImportRowCardProps> = ({
           size="small"
           value={skipped ? 'skip' : 'write'}
           onChange={(event) => onSkippedChange(event.target.value === 'skip')}
-          disabled={created}
+          disabled={created || locked}
           // outlined, because the admin's filled default keeps an empty label's height above the value
           variant="outlined"
           fullWidth={false}
@@ -234,13 +289,13 @@ const ImportRowCard: FC<ImportRowCardProps> = ({
           </Typography>
         )}
         <Stack direction="row" gap={1} sx={{ml: 'auto'}}>
-          <Button component="label" startIcon={<AddPhotoAlternate />} disabled={skipped || created}>
+          <Button component="label" startIcon={<AddPhotoAlternate />} disabled={actionsDisabled}>
             {translate(file ? 'content.latex_import.change_image' : 'content.latex_import.upload_image')}
             <input
               type="file"
               hidden
-              // the same formats the problem form's image field accepts
-              accept={Accept.Image['image/*'].join(',')}
+              disabled={actionsDisabled}
+              accept={Object.values(problemImageAccept).flat().join(',')}
               onChange={(event) => {
                 onFileChange(event.target.files?.[0])
                 // picking the same file again after a removal must still fire a change
@@ -249,15 +304,25 @@ const ImportRowCard: FC<ImportRowCardProps> = ({
             />
           </Button>
           {file && (
-            <Button onClick={() => onFileChange(undefined)} disabled={skipped || created}>
+            <Button onClick={() => onFileChange(undefined)} disabled={actionsDisabled}>
               {translate('content.latex_import.remove_image')}
             </Button>
           )}
-          <Button startIcon={<Edit />} onClick={onToggleEditing} disabled={skipped || created}>
+          <Button startIcon={<Edit />} onClick={onToggleEditing} disabled={actionsDisabled}>
             {translate(editing ? 'content.latex_import.hide_markdown' : 'content.latex_import.edit_markdown')}
           </Button>
         </Stack>
       </Stack>
+      {converting && (
+        <Typography role="status" sx={{mb: 1}}>
+          {translate('content.helpers.problem_image_converting')}
+        </Typography>
+      )}
+      {imageError && (
+        <Alert severity="error" sx={{mb: 1}}>
+          {translate(imageError)}
+        </Alert>
+      )}
       {row.warnings.length + missingImages.length > 0 || blank ? (
         <Alert severity="warning" sx={{mb: 1}}>
           <Box component="ul" sx={{m: 0, pl: 2}}>
@@ -276,6 +341,7 @@ const ImportRowCard: FC<ImportRowCardProps> = ({
           label={translate('content.latex_import.markdown')}
           value={markdown}
           onChange={(event) => onMarkdownChange(event.target.value)}
+          disabled={locked}
           multiline
           fullWidth
           sx={{mb: 1}}

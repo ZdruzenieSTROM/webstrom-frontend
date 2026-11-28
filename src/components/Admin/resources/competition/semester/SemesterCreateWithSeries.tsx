@@ -1,6 +1,6 @@
 import {WarningAmber} from '@mui/icons-material'
 import {Alert, Box, Button, Card, CardContent, CircularProgress, Stack, Typography} from '@mui/material'
-import {FC, useEffect, useMemo, useRef, useState} from 'react'
+import {Dispatch, FC, SetStateAction, useEffect, useMemo, useRef, useState} from 'react'
 import {
   CheckboxGroupInput,
   Form,
@@ -103,8 +103,11 @@ const FormBody: FC = () => {
     useMemo(() => planSeriesImport(series2Latex, 2, []), [series2Latex]),
   ]
   const problemsToCreate = [rowsToSave(plans[0], drafts[0]), rowsToSave(plans[1], drafts[1])]
-  const setDraft = (index: 0 | 1, draft: ImportDraft) =>
-    setDrafts((current) => (index === 0 ? [draft, current[1]] : [current[0], draft]))
+  const setDraft = (index: 0 | 1, draft: SetStateAction<ImportDraft>) =>
+    setDrafts((current) => {
+      const next = typeof draft === 'function' ? draft(current[index]) : draft
+      return index === 0 ? [next, current[1]] : [current[0], next]
+    })
 
   // Derived `end` = series_2_deadline + 14 days. Runs whenever series_2 changes.
   // The user can still manually override `end`; the next deadline change overwrites again (by design).
@@ -376,7 +379,7 @@ const SeriesRow: FC<{
   createdId: number | null
   plan: SeriesImportPlan
   draft: ImportDraft
-  onDraftChange: (draft: ImportDraft) => void
+  onDraftChange: Dispatch<SetStateAction<ImportDraft>>
   createdProblems: Set<number>
   defaultTime: string
 }> = ({seriesOrder, deadlineSource, createdId, plan, draft, onDraftChange, createdProblems, defaultTime}) => {

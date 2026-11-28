@@ -52,6 +52,19 @@ CI (`branch-test` in `.github/workflows/test.yml`) runs `bun run typecheck`, `bu
   rewrites them to the backend; on deployed servers nginx does it. The Next server calls the backend URL
   directly. Backend URLs keep their trailing slash; page URLs have it stripped by a 308 redirect.
 
+### Checking a change against real data
+
+Code that parses, formats, labels or wraps backend data should be run over what production really holds,
+not only over hand-picked examples: real values carry the cases nobody thinks of (abbreviations like
+`M. R. Štefánika` in school names, `4. ročník` in grade names, competitions that store a calendar year).
+
+- Most read-only lists are public: `curl https://strom.sk/api/<path>/` with no login, e.g.
+  `personal/schools`, `competition/grade`, `competition/competition`, `competition/semester`,
+  `competition/event`. Take the path from the `apiOptions` entry that feeds the field in `src/api/api.ts`.
+- Read only: GET with `curl`; with `bun run dev:prod`, don't log in, save or upload. Results and comments
+  name real participants: use them to check behaviour, but keep their names out of fixtures, screenshots and
+  PR text.
+
 ## Architecture
 
 ### API layer — `src/api`
@@ -60,11 +73,13 @@ CI (`branch-test` in `.github/workflows/test.yml`) runs `bun run typecheck`, `bu
   (`apiOptions.competition.semester.byId(id)` → `/competition/semester/{id}`).
 - A query returns `{queryKey, queryFn, enabled?}`; the key mirrors the path segments plus params. Guard
   optional ids with `enabled: id != null` (the backend sometimes sends `null` where types say `undefined`).
-- A mutation is wrapped in `mutationOptions({mutationFn})`.
+- A mutation is wrapped in `mutationOptions({mutationFn})`. Ids usually travel in the mutation variables; an
+  upload target for `FileUploader` takes its id as a factory argument, because the component sends only the
+  `FormData` (`uploadOptions={apiOptions.competition.solution.uploadSolutionFile(id)}`).
 - Components consume them directly: `useQuery(apiOptions.x.y(...))`, `useMutation(apiOptions.x.y())`, or
-  spread to add callbacks: `useMutation({...apiOptions.x.y(), onSuccess})`. Don't call axios from components.
-  Exceptions: react-admin's `Admin/dataProvider.ts` uses `apiAxios` directly by design; the direct calls in
-  `FileUploader` and `SemesterAdministration` are leftovers — don't copy them.
+  spread to add callbacks: `useMutation({...apiOptions.x.y(), onSuccess})`. A fetch triggered by a click goes
+  through `queryClient.fetchQuery(apiOptions.x.y(...))`. Don't call axios from components; the one exception is
+  react-admin's `Admin/dataProvider.ts`, which uses `apiAxios` directly by design.
 - `apiOptions` uses the browser axios instance; `createSSRApiOptions(req)` builds the same tree on an
   instance that forwards the request's auth cookie and CSRF header. Auth is the Django `sessionid` cookie
   plus `X-CSRFToken`, set up in `src/api/apiAxios.ts`.
