@@ -9,6 +9,7 @@ import {MyEditToolbar} from '@/components/Admin/custom/MyEditToolbar'
 import {MyTabbedForm} from '@/components/Admin/custom/MyTabbedForm'
 import {PostPreview} from '@/components/Admin/custom/PostPreview'
 import {SitesCheckboxInput} from '@/components/Admin/custom/SitesCheckboxInput'
+import {validateDateAfter} from '@/utils/validateDateAfter'
 
 export const PostEdit: FC = () => (
   <MyEdit
@@ -26,7 +27,7 @@ export const PostEdit: FC = () => (
         <LinkWarningTextInput source="details" multiline helperText="content.helpers.markdown" />
         <MyDateTimeInput source="added_at" disabled />
         <MyDateTimeInput source="visible_after" validate={required()} />
-        <MyDateTimeInput source="visible_until" validate={required()} />
+        <MyDateTimeInput source="visible_until" validate={[required(), validateDateAfter('visible_after')]} />
         <SitesCheckboxInput source="sites" validate={required()} />
       </FormTab>
       <FormTab label="content.labels.links">
