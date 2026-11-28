@@ -1,6 +1,7 @@
-import {getDocument, GlobalWorkerOptions} from 'pdfjs-dist'
+// the legacy build, because the default one needs browsers from 2026 (Map.getOrInsertComputed, Promise.try, ...)
+import {getDocument, GlobalWorkerOptions} from 'pdfjs-dist/legacy/build/pdf.mjs'
 
-GlobalWorkerOptions.workerSrc = new URL('pdfjs-dist/build/pdf.worker.min.mjs', import.meta.url).toString()
+GlobalWorkerOptions.workerSrc = new URL('pdfjs-dist/legacy/build/pdf.worker.min.mjs', import.meta.url).toString()
 
 export const renderPdfAsPng = async (file: File): Promise<File | null> => {
   const task = getDocument({data: await file.arrayBuffer(), useWasm: false})

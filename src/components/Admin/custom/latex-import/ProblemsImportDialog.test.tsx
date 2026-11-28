@@ -74,7 +74,8 @@ describe(ProblemsImportDialog, () => {
     const [row] = confirm.mock.calls[0][0]
     const data = problemData(row, {series: 1, order: row.order})
     expect(data.formData instanceof FormData ? data.formData.get('image') : undefined).toBe(png)
-  })
+    // the admin context and dialog make this test take seconds, a loaded machine hit the default 5 s
+  }, 15_000)
 
   it.each([
     {
