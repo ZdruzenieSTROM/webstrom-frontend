@@ -38,7 +38,7 @@
     "typeAware": true,
     "reportUnusedDisableDirectives": "warn"
   },
-  "ignorePatterns": [".next/**", "out/**", "build/**", "next-env.d.ts"],
+  "ignorePatterns": [".next/**", "out/**", "build/**", "next-env.d.ts", ".claude/**"],
   "rules": {
     "constructor-super": "error",
     "for-direction": "error",

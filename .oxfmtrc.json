@@ -5,5 +5,5 @@
   "singleQuote": true,
   "bracketSpacing": false,
   "trailingComma": "all",
-  "ignorePatterns": ["next-env.d.ts"]
+  "ignorePatterns": ["next-env.d.ts", ".claude/**"]
 }
