@@ -52,6 +52,9 @@ const defaultValues: InvitationFormValues = {
 
 const invitationToName = (dataRow: Invitation) => `${dataRow.first_name} ${dataRow.last_name}`
 
+// invitations are printed in pairs, so the last pair is missing its second name when the count is odd
+const pairedInvitationToName = (dataRow: Invitation | undefined) => (dataRow ? invitationToName(dataRow) : '')
+
 const formatInvitationRow = (invitation: Invitation) =>
   invitation.is_participant
     ? String.raw`\ucastnik{${invitationToName(invitation)}}`
@@ -133,11 +136,11 @@ export const SemesterAdministration: FC = () => {
     const dataSubstitutes = data.filter((item) => !item.is_participant)
 
     for (let i = 0; i < dataInvited.length; i += 2) {
-      result.push(String.raw`\P{${invitationToName(dataInvited[i])}}{${invitationToName(dataInvited[i + 1]) ?? ''}}`)
+      result.push(String.raw`\P{${invitationToName(dataInvited[i])}}{${pairedInvitationToName(dataInvited[i + 1])}}`)
     }
     for (let i = 0; i < dataSubstitutes.length; i += 2) {
       result.push(
-        String.raw`\N{${invitationToName(dataSubstitutes[i])}}{${invitationToName(dataSubstitutes[i + 1]) ?? ''}}`,
+        String.raw`\N{${invitationToName(dataSubstitutes[i])}}{${pairedInvitationToName(dataSubstitutes[i + 1])}}`,
       )
     }
     setTextareaContent(result.join('\n'))
