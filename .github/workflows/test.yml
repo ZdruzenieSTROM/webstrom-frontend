@@ -28,7 +28,7 @@ jobs:
       - name: Run oxlint
         run: bun run lint --format github
       - name: Check formatting
-        run: bun run format:check
+        run: bun run format
       # `bun run test` runs the vitest script; `bun test` would start Bun's own test runner instead
       - name: Run tests
         run: bun run test

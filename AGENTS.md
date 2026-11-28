@@ -28,14 +28,14 @@ This block is written and re-added by `next dev` — verify at `node_modules/nex
 | Install                       | `bun install`                                             |
 | Dev server (`localhost:3000`) | `bun run dev`                                             |
 | Typecheck                     | `bun run typecheck` (`bun check`, TypeScript 7's checker) |
-| Lint (oxlint)                 | `bun run lint` (autofix: `bun run lint:fix`)              |
-| Format check (oxfmt)          | `bun run format:check` (fix: `bun run format`)            |
+| Lint (oxlint)                 | `bun run lint` (fix: `bun run lint:fix`)                  |
+| Format (oxfmt)                | `bun run format` (fix: `bun run format:fix`)              |
 | Tests                         | `bun run test --run` (`bun run test` stays in watch mode) |
 | Production build              | `bun run build`                                           |
 
 `bun test` (without `run`) starts Bun's own test runner instead of vitest; always use `bun run test`.
 
-CI (`branch-test` in `.github/workflows/test.yml`) runs `bun run typecheck`, `bun run lint`, `bun run format:check`,
+CI (`branch-test` in `.github/workflows/test.yml`) runs `bun run typecheck`, `bun run lint`, `bun run format`,
 `bun run test`, `bun run build` on every PR; run the same five before pushing. `bun run build` rewrites `next-env.d.ts` to
 `.next/types/...` paths; don't commit that change (`git checkout next-env.d.ts`).
 

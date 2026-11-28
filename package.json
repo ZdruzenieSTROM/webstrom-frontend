@@ -13,8 +13,8 @@
     "typecheck": "bun check",
     "lint": "oxlint",
     "lint:fix": "oxlint --fix",
-    "format": "oxfmt",
-    "format:check": "oxfmt --check",
+    "format": "oxfmt --check",
+    "format:fix": "oxfmt",
     "test": "vitest"
   },
   "dependencies": {

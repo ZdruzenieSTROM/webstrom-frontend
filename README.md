@@ -78,4 +78,4 @@ Rozšírenie je takisto možné doinštalovať pomocou `Ctrl+P` a spustením:
 ext install oxc.oxc-vscode
 ```
 
-Z príkazového riadku: `bun run lint` (oxlint), `bun run format:check` (oxfmt), opravy cez `bun run lint:fix` a `bun run format`.
+Z príkazového riadku: `bun run lint` (oxlint), `bun run format` (oxfmt), opravy cez `bun run lint:fix` a `bun run format:fix`.
