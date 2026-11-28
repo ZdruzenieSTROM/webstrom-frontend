@@ -3,7 +3,6 @@
   "plugins": ["typescript", "nextjs", "react", "import", "unicorn", "promise"],
   "jsPlugins": [
     "eslint-plugin-simple-import-sort",
-    "eslint-plugin-eslint-comments",
     "eslint-plugin-security",
     {
       "name": "unicorn-js",
@@ -401,7 +400,6 @@
     "unicorn/throw-new-error": "error",
     "simple-import-sort/imports": "error",
     "simple-import-sort/exports": "error",
-    "eslint-comments/no-unlimited-disable": "warn",
     "promise/always-return": "error",
     "promise/no-return-wrap": "error",
     "promise/param-names": "error",
