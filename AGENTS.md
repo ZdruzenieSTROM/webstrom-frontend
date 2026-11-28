@@ -51,6 +51,18 @@ CI (`branch-test` in `.github/workflows/test.yml`) runs `bun run typecheck`, `bu
   rewrites them to the backend; on deployed servers nginx does it. The Next server calls the backend URL
   directly. Backend URLs keep their trailing slash; page URLs have it stripped by a 308 redirect.
 
+### Checking a change against real data
+
+Code that parses, formats, labels or wraps backend data should be run over what production really holds,
+not only over hand-picked examples: real values carry the cases nobody thinks of (abbreviations like
+`M. R. Štefánika` in school names, `4. ročník` in every grade, competitions that store a calendar year).
+
+- Most read-only lists are public: `curl https://strom.sk/api/<path>/` with no login, e.g.
+  `personal/schools`, `competition/grade`, `competition/competition`, `competition/semester`,
+  `competition/event`. Take the path from the `apiOptions` entry that feeds the field in `src/api/api.ts`.
+- GET only. Results and comments name real participants: use them to check behaviour, but keep their names
+  out of fixtures, screenshots and PR text.
+
 ## Architecture
 
 ### API layer — `src/api`
