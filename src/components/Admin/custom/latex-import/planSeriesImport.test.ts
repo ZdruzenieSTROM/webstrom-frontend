@@ -6,8 +6,6 @@ import {describe, expect, it} from 'vitest'
 import {isBlank, needsAttention, planSeriesImport, problemData, rowsToSave} from './planSeriesImport'
 
 // STROM 51, winter semester – the series 1 file as written in Overleaf
-// (the path is built from this test file's directory, not from input)
-// eslint-disable-next-line security/detect-non-literal-fs-filename
 const zadania1 = readFileSync(path.join(import.meta.dirname, '__fixtures__/STROM-51-Z-zadania1.tex'), 'utf8')
 
 describe(planSeriesImport, () => {
