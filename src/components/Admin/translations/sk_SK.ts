@@ -322,6 +322,9 @@ export const sk_SK = {
       unknown: 'Nastala neznáma chyba',
       unknown_status: 'Nastala neznáma chyba (HTTP %{status})',
     },
+    validation: {
+      date_after: 'Koniec musí byť neskôr ako začiatok.',
+    },
     // texty MUI Autocomplete, ktore react-admin nepreklada (pouzite v teme admina v `Admin.tsx`)
     autocomplete: {
       no_options: 'Žiadne možnosti',
