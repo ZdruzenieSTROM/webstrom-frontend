@@ -26,6 +26,7 @@ const HISTORY_PUBLICATIONS = [
 ] as const
 
 // Competition type ids are fixed by a BE fixture, identical on prod and test
+const SEMINAR_TYPE_IDS = [0] // 0 seminár
 const SUTAZ_TYPE_IDS = [1] // 1 súťaž (Jednodňová tímová súťaž)
 const TABOR_TYPE_IDS = [2] // 2 tábor
 
@@ -41,14 +42,15 @@ const getPublication = (event: Event, publicationType: number) => {
   return event.publication_set.find((publication) => publication.publication_type === publicationType)
 }
 
-const getHistoryMode = (competitionTypeId: number | undefined, historyEvents: Event[]): HistoryMode => {
-  const isType = (ids: number[]) => competitionTypeId !== undefined && ids.includes(competitionTypeId)
+const isCompetitionType = (competitionTypeId: number | undefined, ids: number[]) =>
+  competitionTypeId !== undefined && ids.includes(competitionTypeId)
 
-  if (isType(SUTAZ_TYPE_IDS)) return 'table'
-  if (isType(TABOR_TYPE_IDS)) return 'photosOnly'
+const getHistoryMode = (competitionTypeId: number | undefined, historyEvents: Event[]): HistoryMode => {
+  if (isCompetitionType(competitionTypeId, SUTAZ_TYPE_IDS)) return 'table'
+  if (isCompetitionType(competitionTypeId, TABOR_TYPE_IDS)) return 'photosOnly'
 
   // Other types decide by their data: 3 šifrovačka, 4 súťaž (Robotická tímová súťaž) and 5 súťaž (Individuálna
-  // online súťaž) have no history data yet, seminár (0) lands here until seminar pages are handled separately
+  // online súťaž) have no history data yet. Seminár (0) never gets here, its history is not rendered (see isSeminar)
   const hasPublications = historyEvents.some((event) =>
     HISTORY_PUBLICATIONS.some(({type}) => getPublication(event, type.id)),
   )
@@ -73,6 +75,7 @@ const historyButtonGroupSx = {flexBasis: {xs: '100%', sm: 'auto'}, justifyConten
 export const CompetitionPage: FC<CompetitionPageProps> = ({
   competition: {
     id,
+    slug,
     competition_type,
     name,
     who_can_participate,
@@ -87,6 +90,10 @@ export const CompetitionPage: FC<CompetitionPageProps> = ({
   const detailsLink = long_description && `${router.asPath}/podrobnosti`
   const rulesLink = rules && `${router.asPath}/pravidla`
   const [showAllHistory, setShowAllHistory] = useState<boolean>(false)
+  // A seminar keeps its past years in the seminar archive instead of the history list below
+  const isSeminar = isCompetitionType(competition_type?.id, SEMINAR_TYPE_IDS)
+  // Seminar slugs (strom, matik, malynar) equal the seminar route prefixes
+  const seminarArchiveLink = `/${slug}/archiv`
   const historyMode = getHistoryMode(competition_type?.id, history_events)
   const showHistoryYear = !NO_YEAR_COMPETITION_IDS.has(id)
   // history_events come from BE ordered from the newest
@@ -143,86 +150,94 @@ export const CompetitionPage: FC<CompetitionPageProps> = ({
         )}
       </Stack>
 
-      <Stack gap={1}>
-        {visibleHistoryEvents.map((event) => {
-          const publications =
-            historyMode === 'table'
-              ? HISTORY_PUBLICATIONS.map((publication) => ({
-                  ...publication,
-                  file: getPublication(event, publication.type.id)?.file,
-                }))
-              : []
-          const hasPublications = publications.some(({file}) => file)
-          const hasGalleries = event.galleries.length > 0
-          // An event with galleries but no publications yet (e.g. photos uploaded right after the event) keeps the
-          // three placeholders on sm and up, so Fotky stays in its own column instead of moving to the Poradie column.
-          // On xs placeholders take no space and every group has its own line, so the all placeholder group is hidden
-          // to avoid an empty line
-          const showPublications = hasPublications || (historyMode === 'table' && hasGalleries)
+      {isSeminar ? (
+        <Stack direction="row" justifyContent="flex-end">
+          <Link variant="button2" href={seminarArchiveLink}>
+            Minulé ročníky
+          </Link>
+        </Stack>
+      ) : (
+        <Stack gap={1}>
+          {visibleHistoryEvents.map((event) => {
+            const publications =
+              historyMode === 'table'
+                ? HISTORY_PUBLICATIONS.map((publication) => ({
+                    ...publication,
+                    file: getPublication(event, publication.type.id)?.file,
+                  }))
+                : []
+            const hasPublications = publications.some(({file}) => file)
+            const hasGalleries = event.galleries.length > 0
+            // An event with galleries but no publications yet (e.g. photos uploaded right after the event) keeps the
+            // three placeholders on sm and up, so Fotky stays in its own column instead of moving to the Poradie column.
+            // On xs placeholders take no space and every group has its own line, so the all placeholder group is hidden
+            // to avoid an empty line
+            const showPublications = hasPublications || (historyMode === 'table' && hasGalleries)
 
-          return (
-            <ArchiveRow
-              key={event.id}
-              label={getHistoryTitle(event, name, showHistoryYear)}
-              labelVariant="h2"
-              sx={{flexWrap: {xs: 'wrap', sm: 'nowrap'}}}
-              labelSx={{flex: {xs: '1 1 100%', sm: '0 1 auto'}}}
-              // row-reverse: publications stay at the right edge, galleries wrap below them as a whole.
-              // On sm and up the gap between the two groups is double the gap between buttons in a group
-              buttonsSx={{
-                flexDirection: 'row-reverse',
-                justifyContent: 'flex-start',
-                flex: {xs: '1 1 100%', sm: '1 1 0'},
-                columnGap: {sm: 1},
-              }}
-            >
-              {showPublications && (
-                <Stack
-                  direction="row"
-                  flexWrap={{xs: 'wrap', sm: 'nowrap'}}
-                  gap={0.5}
-                  sx={
-                    hasPublications
-                      ? historyButtonGroupSx
-                      : {...historyButtonGroupSx, display: {xs: 'none', sm: 'flex'}}
-                  }
-                >
-                  {publications.map(({type, kind, file}) => (
-                    <ArchiveButton
-                      compact
-                      key={type.id}
-                      kind={kind}
-                      label={type.display_name}
-                      href={file}
-                      placeholder={!file}
-                    />
-                  ))}
-                </Stack>
-              )}
-              {hasGalleries && (
-                <Stack direction="row" flexWrap="wrap" gap={0.5} sx={historyButtonGroupSx}>
-                  {event.galleries.map((gallery) => (
-                    <ArchiveButton
-                      compact
-                      key={gallery.id}
-                      kind="photos"
-                      href={gallery.gallery_link}
-                      label={gallery.name}
-                    />
-                  ))}
-                </Stack>
-              )}
-            </ArchiveRow>
-          )
-        })}
-        {!showAllHistory && history_events.length > VISIBLE_HISTORY_EVENTS && (
-          <Stack direction="row" justifyContent="flex-end">
-            <Button type="button" variant="button2" onClick={() => setShowAllHistory(true)}>
-              Zobraziť staršie
-            </Button>
-          </Stack>
-        )}
-      </Stack>
+            return (
+              <ArchiveRow
+                key={event.id}
+                label={getHistoryTitle(event, name, showHistoryYear)}
+                labelVariant="h2"
+                sx={{flexWrap: {xs: 'wrap', sm: 'nowrap'}}}
+                labelSx={{flex: {xs: '1 1 100%', sm: '0 1 auto'}}}
+                // row-reverse: publications stay at the right edge, galleries wrap below them as a whole.
+                // On sm and up the gap between the two groups is double the gap between buttons in a group
+                buttonsSx={{
+                  flexDirection: 'row-reverse',
+                  justifyContent: 'flex-start',
+                  flex: {xs: '1 1 100%', sm: '1 1 0'},
+                  columnGap: {sm: 1},
+                }}
+              >
+                {showPublications && (
+                  <Stack
+                    direction="row"
+                    flexWrap={{xs: 'wrap', sm: 'nowrap'}}
+                    gap={0.5}
+                    sx={
+                      hasPublications
+                        ? historyButtonGroupSx
+                        : {...historyButtonGroupSx, display: {xs: 'none', sm: 'flex'}}
+                    }
+                  >
+                    {publications.map(({type, kind, file}) => (
+                      <ArchiveButton
+                        compact
+                        key={type.id}
+                        kind={kind}
+                        label={type.display_name}
+                        href={file}
+                        placeholder={!file}
+                      />
+                    ))}
+                  </Stack>
+                )}
+                {hasGalleries && (
+                  <Stack direction="row" flexWrap="wrap" gap={0.5} sx={historyButtonGroupSx}>
+                    {event.galleries.map((gallery) => (
+                      <ArchiveButton
+                        compact
+                        key={gallery.id}
+                        kind="photos"
+                        href={gallery.gallery_link}
+                        label={gallery.name}
+                      />
+                    ))}
+                  </Stack>
+                )}
+              </ArchiveRow>
+            )
+          })}
+          {!showAllHistory && history_events.length > VISIBLE_HISTORY_EVENTS && (
+            <Stack direction="row" justifyContent="flex-end">
+              <Button type="button" variant="button2" onClick={() => setShowAllHistory(true)}>
+                Zobraziť staršie
+              </Button>
+            </Stack>
+          )}
+        </Stack>
+      )}
     </Stack>
   )
 }
