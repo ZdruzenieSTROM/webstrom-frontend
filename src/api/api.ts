@@ -10,6 +10,7 @@ import {
   Comment,
   Competition,
   Event,
+  EventRegistration,
   Grade,
   Invitation,
   PostalCard,
@@ -170,9 +171,22 @@ export const createApiOptions = (axiosInstance: AxiosInstance) => ({
           mutationFn: (commentId: number) => unwrap(axiosInstance.delete(`/competition/comment/${commentId}`)),
         }),
     },
-    semesterList: (seminarId: SeminarId) => ({
-      queryKey: ['competition', 'semester-list', {competition: seminarId}],
-      queryFn: () => unwrap(axiosInstance.get<Semester[]>(`/competition/semester-list?competition=${seminarId}`)),
+    eventRegistration: {
+      // only the logged-in user's registrations; enable it only when logged in
+      my: () => ({
+        queryKey: ['competition', 'event-registration', 'my'],
+        queryFn: () => unwrap(axiosInstance.get<EventRegistration[]>('/competition/event-registration/my/')),
+      }),
+    },
+    // without seminarId: public semesters of all seminars
+    semesterList: (seminarId?: SeminarId) => ({
+      queryKey: ['competition', 'semester-list', {competition: seminarId ?? 'all'}],
+      queryFn: () =>
+        unwrap(
+          axiosInstance.get<Semester[]>(
+            seminarId == null ? '/competition/semester-list' : `/competition/semester-list?competition=${seminarId}`,
+          ),
+        ),
     }),
     series: {
       byId: (seriesId: number | undefined | null) => ({
