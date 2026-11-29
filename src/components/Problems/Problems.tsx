@@ -39,7 +39,7 @@ export const Problems: FC = () => {
 
   const {data: series, isLoading: seriesIsLoading} = useQuery(apiOptions.competition.series.byId(id.seriesId))
 
-  // SSR-prefetched, so the print header does not wait for the client-only semester query below
+  // SSR-prefetched, so the admin link does not wait for the client-only semester query below
   const semesterListEntry = semesterList.find(({id: semesterId}) => semesterId === id.semesterId)
   const semesterName = semesterListEntry?.season_code === 0 ? 'zima' : 'leto'
   const semesterUrl = `${semesterListEntry?.year}/${semesterName}`
@@ -103,9 +103,7 @@ export const Problems: FC = () => {
   return (
     <>
       <Stack gap={5}>
-        {semesterListEntry && series && (
-          <ProblemsPrintHeader seminar={seminar} semester={semesterListEntry} series={series} />
-        )}
+        {series && <ProblemsPrintHeader deadline={series.deadline} />}
         <Stack direction="row" justifyContent="space-between" flexWrap="wrap" gap={1} sx={{displayPrint: 'none'}}>
           <Stack direction="row" flexWrap="wrap">
             <Typography variant="body1" display="inline-flex" mr={0.5}>

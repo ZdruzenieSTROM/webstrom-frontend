@@ -1,29 +1,17 @@
-import {Stack, Typography} from '@mui/material'
+import {Typography} from '@mui/material'
 import {FC} from 'react'
 
-import {Semester, SeriesWithProblems} from '@/types/api/competition'
 import {formatDateTimeWithSeconds} from '@/utils/formatDate'
-import {getSemesterName} from '@/utils/getSemesterName'
-import {getSemesterYear} from '@/utils/getSemesterYear'
-import {getSeriesName} from '@/utils/getSeriesName'
-import {Seminar, seminarTitle} from '@/utils/useSeminarInfo'
 
 type ProblemsPrintHeaderProps = {
-  seminar: Seminar
-  semester: Pick<Semester, 'year' | 'season_code'>
-  series: Pick<SeriesWithProblems, 'order' | 'deadline'>
+  deadline: string
 }
 
-// shown only in print, replaces the page title and the banner hidden by PageLayout
-export const ProblemsPrintHeader: FC<ProblemsPrintHeaderProps> = ({seminar, semester, series}) => (
+// shown only in print: the title row of TopGrid prints the seminar, semester and series,
+// the deadline lives in the banner, which print hides
+export const ProblemsPrintHeader: FC<ProblemsPrintHeaderProps> = ({deadline}) => (
   // MUI has `displayPrint` but no `displayScreen`: hide by default, show in print
-  <Stack sx={{display: 'none', displayPrint: 'flex'}}>
-    <Typography variant="h2" component="span">
-      {seminarTitle[seminar]} - {getSemesterYear(semester)}, {getSemesterName(semester)}
-    </Typography>
-    <Typography variant="h1" component="span">
-      {getSeriesName(series)}
-    </Typography>
-    <Typography variant="body1">Termín: {formatDateTimeWithSeconds(series.deadline)}</Typography>
-  </Stack>
+  <Typography variant="body1" sx={{display: 'none', displayPrint: 'block'}}>
+    Termín: {formatDateTimeWithSeconds(deadline)}
+  </Typography>
 )

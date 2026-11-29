@@ -1,11 +1,11 @@
-import {Grid, Stack, Typography} from '@mui/material'
+import {Box, Grid, Stack, Typography} from '@mui/material'
 import {useRouter} from 'next/router'
 import {FC, useMemo} from 'react'
 
 import {Link} from '@/components/Clickable/Link'
 import {SemesterPicker} from '@/components/SemesterPicker/SemesterPicker'
 import {colors} from '@/theme/colors'
-import {useSeminarInfo} from '@/utils/useSeminarInfo'
+import {seminarTitle, useSeminarInfo} from '@/utils/useSeminarInfo'
 
 import {Banner} from '../Banner/Banner'
 import {MenuMain} from '../MenuMain/MenuMain'
@@ -65,19 +65,27 @@ export const TopGrid: FC<TopGridProps> = ({title, subtitle, bannerMessages}) => 
 
   return (
     <Stack
-      sx={{position: 'sticky', top: 0, width: '100%', backgroundColor: colors.white, zIndex: 3, displayPrint: 'none'}}
+      sx={{
+        position: 'sticky',
+        top: 0,
+        width: '100%',
+        backgroundColor: colors.white,
+        zIndex: 3,
+        // print keeps only the title row, at the top of the first page
+        '@media print': {position: 'static'},
+      }}
     >
-      <Grid container spacing={1} p={3}>
+      <Grid container spacing={1} p={3} sx={{'@media print': {p: 0, mb: 2}}}>
         {/* first row */}
-        <Grid size={{xs: 0, md: 3}} sx={{display: {xs: 'none', md: 'block'}}}>
+        <Grid size={{xs: 0, md: 3}} sx={{display: {xs: 'none', md: 'block'}, displayPrint: 'none'}}>
           <Stack sx={{alignItems: 'start'}}>
             <MenuMain />
           </Stack>
         </Grid>
-        <Grid size={{xs: 0, md: 9}} sx={{display: {xs: 'none', md: 'block'}}}>
+        <Grid size={{xs: 0, md: 9}} sx={{display: {xs: 'none', md: 'block'}, displayPrint: 'none'}}>
           <SeminarButtons seminar={seminar} />
         </Grid>
-        <Grid size={{xs: 12, md: 0}} sx={{display: {xs: 'block', md: 'none'}}}>
+        <Grid size={{xs: 12, md: 0}} sx={{display: {xs: 'block', md: 'none'}, displayPrint: 'none'}}>
           <Stack sx={{flexDirection: 'row', gap: 2, justifyContent: 'end'}}>
             <SeminarButtons seminar={seminar} />
             <Stack sx={{flexShrink: 0}}>
@@ -88,17 +96,26 @@ export const TopGrid: FC<TopGridProps> = ({title, subtitle, bannerMessages}) => 
 
         {/* second row */}
         <Grid size={{xs: 12, md: 6}} offset={{xs: 0, md: 3}}>
-          {subtitle && <Typography variant="h2">{subtitle}</Typography>}
+          {/* the seminar buttons and the logo are hidden in print, so the printed page names the seminar here */}
+          <Typography variant="h2" sx={{display: subtitle ? undefined : 'none', displayPrint: 'block'}}>
+            <Box component="span" sx={{display: 'none', displayPrint: 'inline'}}>
+              {seminarTitle[seminar]}
+              {subtitle && ' - '}
+            </Box>
+            {subtitle}
+          </Typography>
           <Typography variant="h1">{title}</Typography>
         </Grid>
         {semesterPickerPage && (
-          <Grid size={{xs: 12, md: 3}}>
+          <Grid size={{xs: 12, md: 3}} sx={{displayPrint: 'none'}}>
             <SemesterPicker page={semesterPickerPage} />
           </Grid>
         )}
       </Grid>
 
-      <Banner bannerMessages={bannerMessages} />
+      <Box sx={{displayPrint: 'none'}}>
+        <Banner bannerMessages={bannerMessages} />
+      </Box>
     </Stack>
   )
 }
