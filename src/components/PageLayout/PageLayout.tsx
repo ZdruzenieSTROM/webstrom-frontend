@@ -5,7 +5,7 @@ import {FC, ReactNode} from 'react'
 
 import {colors} from '@/theme/colors'
 import {removeTrailingSlash} from '@/utils/trailingSlash'
-import {Seminar, useSeminarInfo} from '@/utils/useSeminarInfo'
+import {seminarTitle, useSeminarInfo} from '@/utils/useSeminarInfo'
 
 import {Footer} from './Footer/Footer'
 import {StromLogo} from './StromLogo/StromLogo'
@@ -18,12 +18,6 @@ type PageLayoutProps = {
   bannerMessages?: string[]
   children: ReactNode
   sx?: SxProps
-}
-
-const seminarTitle: Record<Seminar, string> = {
-  strom: 'STROM',
-  matik: 'Matik',
-  malynar: 'Malynár',
 }
 
 // pre pouzitie len na seminarovych strankach a podstrankach - `/matik(/*)`
@@ -71,7 +65,7 @@ export const PageLayout: FC<PageLayoutProps> = ({
         <meta name="twitter:image" content={shareImageUrl} />
         <link rel="canonical" href={canonicalUrl} />
       </Head>
-      <Stack sx={{minHeight: '100dvh', backgroundColor: colors.white}}>
+      <Stack sx={{minHeight: '100dvh', backgroundColor: colors.white, '@media print': {minHeight: 'auto'}}}>
         <TopGrid title={title} subtitle={subtitle} bannerMessages={bannerMessages} />
         <Stack sx={{flex: 1}}>
           <Box
@@ -80,6 +74,8 @@ export const PageLayout: FC<PageLayoutProps> = ({
               pt: horizontalContentPadding,
               position: 'fixed',
               width: '25%',
+              // fixed element would repeat on every printed page
+              displayPrint: 'none',
             }}
           >
             <StromLogo />
@@ -97,6 +93,8 @@ export const PageLayout: FC<PageLayoutProps> = ({
                 // https://github.com/emotion-js/emotion/issues/1105#issuecomment-557726922
                 '> :first-child /* emotion-disable-server-rendering-unsafe-selector-warning-please-do-not-use-this-the-warning-exists-for-a-reason */':
                   {mt: 0, pt: 0},
+                // print uses the whole page width, without the offset and the screen paddings
+                '@media print': {marginLeft: 0, width: '100%', maxWidth: '100%', flexBasis: '100%', py: 0, px: 0},
               }}
             >
               {children}
@@ -104,7 +102,9 @@ export const PageLayout: FC<PageLayoutProps> = ({
           </Grid>
         </Stack>
 
-        <Footer />
+        <Box sx={{displayPrint: 'none'}}>
+          <Footer />
+        </Box>
       </Stack>
     </>
   )

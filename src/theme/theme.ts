@@ -243,6 +243,19 @@ const _theme = createTheme({
         a: {
           textDecoration: 'none',
         },
+        // keep after `body` and `html,body`, so these win in print
+        '@media print': {
+          // black body background (overscroll fix above) would print with "Background graphics" on
+          body: {
+            backgroundColor: colors.white,
+          },
+          'html,body': {
+            height: 'auto',
+          },
+        },
+        '@page': {
+          margin: '15mm',
+        },
       },
     },
     MuiTypography: {

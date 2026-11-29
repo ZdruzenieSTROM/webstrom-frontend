@@ -1,5 +1,5 @@
 import {Warning} from '@mui/icons-material'
-import {Stack, Tooltip} from '@mui/material'
+import {Box, Stack, Tooltip} from '@mui/material'
 import {FC, useState} from 'react'
 
 import {Button} from '@/components/Clickable/Button'
@@ -58,17 +58,19 @@ export const Problem: FC<{
   const [displayActions, setDisplayActions] = useState(true)
 
   return (
-    <div>
+    <Box sx={{breakInside: 'avoid'}}>
       <ProblemContent order={problem.order} text={problem.text} image={problem.image} />
       {displayProblemUploadForm && (
-        <UploadProblemForm
-          problemId={problem.id}
-          setDisplayProblemUploadForm={setDisplayProblemUploadForm}
-          problemSubmitted={!!problem.submitted}
-          isAfterDeadline={isAfterDeadline}
-          invalidateSeriesQuery={invalidateSeriesQuery}
-          setDisplayActions={setDisplayActions}
-        />
+        <Box sx={{displayPrint: 'none'}}>
+          <UploadProblemForm
+            problemId={problem.id}
+            setDisplayProblemUploadForm={setDisplayProblemUploadForm}
+            problemSubmitted={!!problem.submitted}
+            isAfterDeadline={isAfterDeadline}
+            invalidateSeriesQuery={invalidateSeriesQuery}
+            setDisplayActions={setDisplayActions}
+          />
+        </Box>
       )}
       {displayActions && (
         <Stack
@@ -79,6 +81,7 @@ export const Problem: FC<{
             flexWrap: 'wrap',
             columnGap: {xs: 1, sm: 2},
             rowGap: 1,
+            displayPrint: 'none',
           }}
         >
           {problem.solution_pdf && (
@@ -138,6 +141,6 @@ export const Problem: FC<{
           )}
         </Stack>
       )}
-    </div>
+    </Box>
   )
 }

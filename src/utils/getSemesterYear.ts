@@ -1,3 +1,3 @@
 import {Semester} from '@/types/api/competition'
 
-export const getSemesterYear = (semester: Semester) => `${semester.year}. ročník`
+export const getSemesterYear = (semester: Pick<Semester, 'year'>) => `${semester.year}. ročník`

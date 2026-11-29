@@ -8,10 +8,12 @@ export enum DateFormat {
   TIME = 'HH:mm',
   DATE = 'dd. LLL yyyy',
   DATE_TIME = 'dd. MM. yyyy HH:mm',
+  DATE_TIME_SECONDS = 'dd. MM. yyyy HH:mm:ss',
   DATE_DIGITS = 'dd. MM. yyyy',
 }
 
 export const formatDateTime = (date: string) => DateTime.fromISO(date).toFormat(DateFormat.DATE_TIME)
+export const formatDateTimeWithSeconds = (date: string) => DateTime.fromISO(date).toFormat(DateFormat.DATE_TIME_SECONDS)
 export const formatDate = (date: string) => DateTime.fromISO(date).toFormat(DateFormat.DATE)
 export const formatDateDigits = (date: string) => DateTime.fromISO(date).toFormat(DateFormat.DATE_DIGITS)
 
