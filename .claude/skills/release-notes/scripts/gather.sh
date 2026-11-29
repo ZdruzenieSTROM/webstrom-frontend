@@ -3,7 +3,7 @@
 # each PR closes, the image URLs in its body, and whether it is already on prod.
 #
 # usage: gather.sh <out-dir> [fe-since-ref] [be-since-ref]
-#   since refs default to the latest `novinky-*` tag in each repo; the first run has none, so pass them.
+#   since refs default to the latest `release-notes-*` tag in each repo; the first run has none, so pass them.
 # writes <out-dir>/prs.json (array, one object per PR) and prints a one-line overview of each gathered PR.
 # An existing prs.json is kept and extended (the update flow, SKILL.md section 6), and its PRs not on prod
 # yet are checked against prod again.
@@ -25,7 +25,7 @@ gh() {
 mkdir -p "$OUT"
 ORG=ZdruzenieSTROM
 
-latest_tag() { gh api "repos/$ORG/$1/tags" --jq '[.[].name | select(startswith("novinky-"))] | sort | last // empty'; }
+latest_tag() { gh api "repos/$ORG/$1/tags" --jq '[.[].name | select(startswith("release-notes-"))] | sort | last // empty'; }
 
 # The last successful prod deploy is what prod runs; deploys are workflow_dispatch on master, so its headSha is it.
 prod_sha() {
@@ -68,7 +68,7 @@ collect() { # repo since
 
 FE_SINCE=${2:-$(latest_tag webstrom-frontend)}
 BE_SINCE=${3:-$(latest_tag webstrom-backend)}
-[[ -n $FE_SINCE && -n $BE_SINCE ]] || { echo "no novinky-* tag yet: pass fe-since-ref and be-since-ref" >&2; exit 1; }
+[[ -n $FE_SINCE && -n $BE_SINCE ]] || { echo "no release-notes-* tag yet: pass fe-since-ref and be-since-ref" >&2; exit 1; }
 
 { collect webstrom-frontend "$FE_SINCE"; collect webstrom-backend "$BE_SINCE"; } | jq -s . > "$OUT/prs.raw.json"
 

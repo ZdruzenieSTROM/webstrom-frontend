@@ -2,7 +2,7 @@
 """Turn draft.md into the GitHub Release body.
 
 usage: render.py <dir> <images.json>
-  <dir>          the run's folder (.novinky/<yyyy-mm-dd>), with draft.md and img/
+  <dir>          the run's folder (.release-notes/<yyyy-mm-dd>), with draft.md and img/
   <images.json>  {"<name>": "<hosted URL>"}: a PR's own user-attachments URL when the picture came from a
                  PR, otherwise the URL `gh pr edit|comment --attach` returned (AGENTS.md § Screenshots in
                  PRs). A release's own asset URLs don't render while it is a draft, so they can't be checked

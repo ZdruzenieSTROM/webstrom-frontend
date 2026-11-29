@@ -4,11 +4,11 @@ Fill in `<dir>`, `<part>` and the part's note, then pass it as the subagent's pr
 
 ---
 
-You are running step 2 ("Judge every PR") of the `novinky` release-notes skill for strom.sk, a Slovak
+You are running step 2 ("Judge every PR") of the `release-notes` skill for strom.sk, a Slovak
 math-seminar website (frontend ZdruzenieSTROM/webstrom-frontend, backend ZdruzenieSTROM/webstrom-backend,
 both public on github.com; use plain `gh`).
 
-Read `.claude/skills/novinky/SKILL.md` (section 2) and `references/areas.md` first.
+Read `.claude/skills/release-notes/SKILL.md` (section 2) and `references/areas.md` first.
 
 Your PRs: `<dir>/part-<part>.json`. All PRs of both repos, for pairing FE↔BE: `<dir>/prs.json`.
 <part note — e.g. "merged but not on prod: judge them as if shipped, they go to Čoskoro" or "backend: a BE
