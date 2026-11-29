@@ -1,0 +1,103 @@
+---
+name: novinky
+description: Write the release notes ("Novinky na stránke") for vedúci and participants after a hackathon or a batch of prod deploys — every merged FE and BE PR since the last notes, judged by its real impact, grouped by audience and area, in Slovak, with screenshots. Produces a draft for review, a GitHub Release body and a Discord message. Use for "release notes", "changelog", "novinky", "čo sme spravili", "zhrň hackathon".
+---
+
+# novinky — release notes for people who use the site
+
+Run by hand, usually once after a hackathon, when most of what was built is on prod. The output is for
+vedúci and participants, not developers: what they can now do, where, with a picture.
+
+**WIP** — the format is still being tuned; see `references/areas.md` for the sections and area tags.
+
+## 1. Gather
+
+```bash
+.claude/skills/novinky/scripts/gather.sh .novinky/<yyyy-mm> [fe-since] [be-since]
+```
+
+The range starts at the latest `novinky-*` tag in each repo (the previous notes); the first run passes the
+start refs by hand. It ends at `master`; each PR is marked `PROD` or `master` by whether the last
+successful `deploy-prod.yml` run contains it. `.novinky/` is gitignored.
+
+## 2. Judge every PR — none skipped, FE and BE alike
+
+For each PR in `prs.json`, read the title, the body, the closed issues (body and comments) and, when those
+don't say what a user sees, the diff (`gh pr diff <n> -R ZdruzenieSTROM/<repo>`). Decide:
+
+- **impact** — one Slovak sentence of what changes for the reader, concrete: not "datetimes with seconds
+  precision" but "deadline sa dá nastaviť na 23:59:59, nie len na 23:59:00". Use the numbers the PR
+  measured. If you can't tell what a user sees, say so — don't guess.
+- **section and area** — `references/areas.md`.
+- **pairing** — a BE PR that exists for a FE feature folds into that FE bullet (link both). A feature whose
+  FE or BE half is not on prod goes to Čoskoro, even if the other half is.
+- **screenshot** — reuse an image from the PR body when it shows the final state; otherwise note what to
+  capture and where (below). None for Technické.
+- **drop** — pure internal work (refactors, CI, agent docs) that no one outside the repo notices goes into
+  Technické as at most a few words, or is dropped; list dropped PRs in the review notes so nothing
+  disappears silently.
+
+With many PRs, split `prs.json` into FE-on-prod, FE-master-only and BE parts and give each to a
+parallel subagent with `references/judge-brief.md`; each writes `judged-<part>.json`. Merge them
+(`jq -s add judged-*.json > judged.json`), then pair, fold and write. The judges' open questions go into
+the review notes, not into the text.
+
+## 3. Screenshots
+
+Keep each in `.novinky/<yyyy-mm>/img/<repo>-<pr>.png`.
+
+- Reused from a PR: download the `user-attachments` URL.
+- Capture read-only views on **prod** (strom.sk) with the browser pane's existing staff session — never
+  type into a field or save there. Anything that needs input, a save or a dialog: **test.strom.sk**, with
+  throwaway data, and say what was created.
+- Crop to the part that changed; one image per bullet, two for a before/after.
+- Public pages: headless Chrome writes a file directly —
+  `"/Applications/Google Chrome.app/Contents/MacOS/Google Chrome" --headless=new --hide-scrollbars --window-size=1280,900 --virtual-time-budget=8000 --user-data-dir="$(mktemp -d)" --screenshot="$PWD/img/<name>.png" <url>`.
+  The browser pane holds the staff session but its screenshots don't land on disk; logged-in captures
+  stay on the review list for the person running this, or go through Playwright with a test login.
+- Admin names on prod lag `master` while a rename is undeployed; a screenshot taken before the rename
+  ships shows the old names.
+
+## 4. Write
+
+Into `.novinky/<yyyy-mm>/`:
+
+- `draft.md` — the notes (format below) followed by **review notes**: low-confidence items, dropped PRs,
+  missing screenshots, open questions.
+- `release.md` — the GitHub Release body: the notes with images as release-asset URLs
+  (`https://github.com/ZdruzenieSTROM/webstrom-frontend/releases/download/novinky-<yyyy-mm>/<file>`).
+  Unverified that GitHub renders those inline; check on the first publish.
+- `discord.md` — the same notes as one Discord message: no tables or images inline, `**bold**` area tags,
+  under 2000 characters per message (split into several if needed), a link to the GitHub Release for
+  pictures.
+
+Format:
+
+```markdown
+# Novinky na stránke — <mesiac rok>
+
+### Pre účastníkov
+- **[Poradie]** Poradie sa načíta okamžite (predtým až niekoľko sekúnd). 📷
+
+### Opravovanie
+### Admin
+### Technické
+One paragraph.
+
+### Čoskoro
+- … (proposal: the person running this decides whether to keep it)
+```
+
+Slovak, tykanie, no jargon (no "RA", "endpoint", "N+1"). Leave out empty sections.
+
+## 5. Publish — only on an explicit yes
+
+Show `draft.md`, take edits, then on a yes:
+
+```bash
+gh release create novinky-<yyyy-mm> -R ZdruzenieSTROM/webstrom-frontend --target master \
+  --title "Novinky — <mesiac rok>" --notes-file .novinky/<yyyy-mm>/release.md .novinky/<yyyy-mm>/img/*
+```
+
+and tag the backend at the same point (`novinky-<yyyy-mm>` on the commit the notes ended at) so the next run
+starts there. Posting `discord.md` is the reader's choice, by hand.
