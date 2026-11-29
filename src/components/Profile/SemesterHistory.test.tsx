@@ -140,14 +140,13 @@ describe(SemesterHistory, () => {
     expect(await screen.findByText('Zatiaľ nemáš za sebou žiadny semester.')).toBeInTheDocument()
   })
 
-  it('does not request registrations without a profile', async () => {
+  it('does not request anything without a profile', () => {
     vi.mocked(useProfile).mockReturnValue({profile: undefined, isLoading: false})
     mockApi([makeRegistration(11)])
 
     const {container} = renderWithProviders(<SemesterHistory />)
 
-    await vi.waitFor(() => expect(apiAxios.get).toHaveBeenCalledWith('/competition/semester-list'))
-    expect(apiAxios.get).not.toHaveBeenCalledWith('/competition/event-registration/my/')
+    expect(apiAxios.get).not.toHaveBeenCalled()
     expect(container).toBeEmptyDOMElement()
   })
 })

@@ -38,7 +38,7 @@ export const getSemesterHistory = (
 }
 
 const getSemesterLabel = (semester: Semester) =>
-  `${getSemesterYear(semester)} – ${semester.school_year} – ${getSeasonLabel(semester.season_code)}`
+  `${getSemesterYear(semester)} \u2013 ${semester.school_year} \u2013 ${getSeasonLabel(semester.season_code)}`
 
 export const SemesterHistory: FC = () => {
   const {seminarId} = useSeminarInfo()
@@ -48,7 +48,10 @@ export const SemesterHistory: FC = () => {
     ...apiOptions.competition.eventRegistration.my(),
     enabled: profile != null,
   })
-  const semestersQuery = useQuery(apiOptions.competition.semesterList())
+  const semestersQuery = useQuery({
+    ...apiOptions.competition.semesterList(),
+    enabled: profile != null,
+  })
 
   // nothing while loading or on error
   if (!registrationsQuery.isSuccess || !semestersQuery.isSuccess) return null
