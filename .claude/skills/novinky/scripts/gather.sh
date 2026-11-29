@@ -91,7 +91,9 @@ if [[ -f $OUT/prs.json ]]; then
   jq -s '(.[1] | map({key: "\(.repo)#\(.number)", value: .}) | from_entries) as $new
     | [.[0][] | select("\(.repo)#\(.number)" | in($new) | not)] + .[1]' "$OUT/prs.json" "$OUT/prs.new.json" > "$OUT/prs.merged.json"
   jq -c '.[] | select(.onProd | not) | [.repo, .number, .sha] | @tsv' -r "$OUT/prs.merged.json" | while IFS=$'\t' read -r repo n sha; do
-    printf '%s\t%s\t%s\n' "$repo" "$n" "$(on_prod "$repo" "$sha" "$([[ $repo == webstrom-frontend ]] && echo "$fe_prod" || echo "$be_prod")")"
+    # Assigned first: inside a printf argument a failed on_prod would not stop the run.
+    v=$(on_prod "$repo" "$sha" "$([[ $repo == webstrom-frontend ]] && echo "$fe_prod" || echo "$be_prod")")
+    printf '%s\t%s\t%s\n' "$repo" "$n" "$v"
   done | jq -R -s 'split("\n") | map(select(. != "") | split("\t") | {key: "\(.[0])#\(.[1])", value: (.[2] == "true")}) | from_entries' > "$OUT/prs.recheck.json"
   jq --slurpfile r "$OUT/prs.recheck.json" 'map(. as $p | ($r[0]["\($p.repo)#\($p.number)"]) as $v | if $v == null then . else .onProd = $v end)' \
     "$OUT/prs.merged.json" > "$OUT/prs.json"

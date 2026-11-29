@@ -154,10 +154,9 @@ Format of `draft.md`:
 ## 5. Publish: a draft first, the release only on an explicit yes
 
 A draft release is visible only to people with push access, notifies no one and creates no tag, so it is
-the place to check the rendering. First look for an existing one with the same title, draft or published
-(`gh api repos/ZdruzenieSTROM/webstrom-frontend/releases --jq '.[] | [.id, .name, .draft] | @tsv'`): a draft
-has no tag, so `gh release view <tag>` doesn't find it. If it exists, update its body (below) rather than
-create a second one. Otherwise:
+the place to check the rendering. First look for an existing one, draft or published: `gh release view novinky-<yyyy-mm> -R
+ZdruzenieSTROM/webstrom-frontend` finds a draft by its pending tag too. If it exists, update its body (below)
+rather than create a second one. Otherwise:
 
 ```bash
 gh release create novinky-<yyyy-mm> -R ZdruzenieSTROM/webstrom-frontend --draft \
@@ -167,7 +166,9 @@ gh release create novinky-<yyyy-mm> -R ZdruzenieSTROM/webstrom-frontend --draft 
 The tags mark the **prod** commits (the `headSha` of the last successful `deploy-prod.yml` run), not
 `master`: PRs under Čoskoro are past the tag, so the next run gathers them again and moves them into their
 section. `--target` needs the full SHA. Update an existing release's body with
-`gh api -X PATCH repos/ZdruzenieSTROM/webstrom-frontend/releases/<id> -F body=@…/release.md`.
+`gh release edit novinky-<yyyy-mm> -R ZdruzenieSTROM/webstrom-frontend --notes-file …/release.md`. Not with
+a plain `gh api -X PATCH …/releases/<id> -F body=…`: on a draft that resets the pending tag to `untagged-…`
+(seen 2026-11-29), and `gh release view <tag>` stops finding it.
 The draft's page needs a GitHub login. Open every `<details>` and check that every image's `naturalWidth`
 is > 0 in a browser that is signed in to GitHub.
 
