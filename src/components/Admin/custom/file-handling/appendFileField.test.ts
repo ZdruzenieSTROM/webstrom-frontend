@@ -33,7 +33,7 @@ describe.each(builders)('%s form data, %s', (_, fileKey, build) => {
     expect(build(fileKey, {rawFile: file}).get(fileKey)).toBeInstanceOf(File)
   })
 
-  it('should leave the file out when the record has none', () => {
+  it('should leave the file out when the field was never set (create)', () => {
     expect(build(fileKey, undefined).has(fileKey)).toBe(false)
   })
 
