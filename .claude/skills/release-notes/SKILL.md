@@ -99,7 +99,9 @@ Into `.release-notes/<yyyy-mm-dd>/`:
   `MISSING:<name>` and is listed on stderr, so the notes can be reviewed before uploading; a release body
   must not contain `MISSING:`.
 - `discord.md`: one message (under 2000 characters) for the many who read only Discord. A `##` title
-  with 🌲, one line of intro, then `###` sections with an emoji: 👩‍🎓 Pre účastníkov, ✏️ Opravovanie,
+  with 🌲, one line of intro with the count of PRs and of people behind them (from `prs.json`, bots like
+  Dependabot left out: `jq '[.[] | select(.author | startswith("app/") | not)] | length, ([.[].author] |
+  unique | length)'`), then `###` sections with an emoji: 👩‍🎓 Pre účastníkov, ✏️ Opravovanie,
   🛠️ Admin, ⚙️ Pod kapotou. 3 – 5 bullets each, every one opening with a **bold** lead. User-facing numbers
   are fine ("za tretinu sekundy namiesto ~2 s"); technical ones (query counts, versions, CI times) stay in
   the release. No PR links or @handles. Last line: `-# Všetko ostatné aj s obrázkami pred a po: <link>`.
