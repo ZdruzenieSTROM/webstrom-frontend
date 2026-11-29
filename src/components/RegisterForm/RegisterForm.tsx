@@ -182,7 +182,7 @@ export const RegisterForm: FC = () => {
           <Typography variant="body2">
             {slovakNbsp(
               'Vyplnením a odoslaním registrácie beriem na vedomie, že moje osobné údaje budú spracované v súlade so zákonom o ochrane osobných údajov. Bližšie informácie',
-            )}
+            )}{' '}
             <Link href={`./gdpr`} target="_blank">
               nájdeš tu
             </Link>
