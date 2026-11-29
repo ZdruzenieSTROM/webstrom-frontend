@@ -73,7 +73,13 @@ export const SemesterHistory: FC = () => {
                 const hasSeries = semester.series_set.length > 0
 
                 return (
-                  <ArchiveRow key={semester.id} label={getSemesterLabel(semester)} labelVariant="body1">
+                  <ArchiveRow
+                    key={semester.id}
+                    label={getSemesterLabel(semester)}
+                    labelVariant="body1"
+                    // body1 is justified in the theme: a label wrapped on a phone would get wide gaps
+                    labelSx={{textAlign: 'left'}}
+                  >
                     <ArchiveButton
                       kind="problems"
                       label="Zadania a riešenia"
