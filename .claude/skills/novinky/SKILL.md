@@ -145,3 +145,31 @@ the release afterwards doesn't take that back. On the publish, also tag the back
 (`novinky-<yyyy-mm>` on the commit the notes ended at) so the next run starts there. A published release
 stays editable (`gh release edit`), and the repo has immutable releases off. The @handles in the notes
 notify those people on publish too. Posting `discord.md` is the reader's choice, by hand.
+
+## 6. Update notes already sent
+
+Something still lands after the notes went out, typically a release shortly after a hackathon (PROCHA).
+Then the same release grows rather than a new one appearing.
+
+1. **Gather** with the defaults: the `novinky-*` tags still mark where the sent notes ended, so the range is
+   exactly what is new. Judge only those PRs.
+2. **Merge them into the same `draft.md`**, into their sections and subheaders, as if they had always been
+   there. Add `_Doplnené <d. m. yyyy>_` under the title. A change to something already listed edits that
+   bullet rather than adding a second one.
+3. **Write two Discord texts** and let whoever runs this choose:
+   - `discord.md`: the full message, updated. The author of the original message can edit it in place.
+   - `discord-update.md`: only the new changes ("Doplnenie k novinkám z <d. m.>: …") with the release link,
+     for anyone else to post as a reply in the original thread or as a new message.
+4. **Update the release** on an explicit yes: `gh release edit novinky-<yyyy-mm> -R
+   ZdruzenieSTROM/webstrom-frontend --notes-file …/release.md`. Unverified whether an edit notifies watchers the way publishing does;
+   note what happens on the first update.
+5. **Move both tags** to the commits the notes now end at, so the next run starts after them. Update the
+   ref in place:
+
+   ```bash
+   gh api -X PATCH repos/ZdruzenieSTROM/<repo>/git/refs/tags/novinky-<yyyy-mm> -f sha=<full SHA> -F force=true
+   ```
+
+   Don't delete and recreate the tag: the release hangs on it. Moving is possible only while the repo keeps
+   immutable releases off (`gh api repos/ZdruzenieSTROM/webstrom-frontend/immutable-releases`). Check the
+   release page still shows the tag afterwards; the first real move confirms this step.
