@@ -1,13 +1,18 @@
+import {Stack} from '@mui/material'
 import {dehydrate, QueryClient} from '@tanstack/react-query'
 import {GetServerSideProps, NextPage} from 'next'
 
 import {commonQueries} from '@/api/commonQueries'
 import {PageLayout} from '@/components/PageLayout/PageLayout'
 import {ProfileDetail} from '@/components/Profile/ProfileDetail'
+import {SemesterHistory} from '@/components/Profile/SemesterHistory'
 
 const Profile: NextPage = () => (
   <PageLayout contentWidth={2} title="Profil">
-    <ProfileDetail />
+    <Stack gap={6}>
+      <ProfileDetail />
+      <SemesterHistory />
+    </Stack>
   </PageLayout>
 )
 

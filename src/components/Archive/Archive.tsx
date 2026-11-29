@@ -7,6 +7,7 @@ import {apiOptions} from '@/api/api'
 import {Button} from '@/components/Clickable/Button'
 import {Event} from '@/types/api/competition'
 import {getLeafletPublication, MAGAZINE_ORDER} from '@/utils/getLeafletPublication'
+import {getSeasonLabel, getSeasonSlug} from '@/utils/semesterUrls'
 import {useSeminarInfo} from '@/utils/useSeminarInfo'
 
 import {ArchiveButton, ArchiveRow} from './ArchiveRow'
@@ -17,14 +18,6 @@ type YearGroup = {
   year: number
   schoolYear: string | null
   events: Event[]
-}
-
-const getSeasonSlug = (eventSeason: number) => {
-  return eventSeason === 0 ? 'zima' : 'leto'
-}
-
-const getSeasonLabel = (eventSeason: number) => {
-  return eventSeason === 0 ? 'zimný semester' : 'letný semester'
 }
 
 const getResultsUrl = (eventYear: number, eventSeason: number) => {

@@ -112,6 +112,8 @@ const useAuth = () => {
       // profil a permissions su user-specific
       queryClient.resetQueries({queryKey: ['personal', 'profiles', 'myprofile']})
       queryClient.resetQueries({queryKey: ['personal', 'profiles', 'mypermissions']})
+      // registracie v historii semestrov na profile
+      queryClient.resetQueries({queryKey: ['competition', 'event-registration', 'my']})
     }
 
     // nechceme manualne invalidovat, ked sa zmeni nieco ine ako `isAuthed` (aj ked `queryClient` by sa menit nemal)
