@@ -80,6 +80,21 @@ describe(getSemesterHistory, () => {
     expect(history[0].semesters.map(({id}) => id)).toStrictEqual([12, 11, 13])
     expect(history[1].semesters.map(({id}) => id)).toStrictEqual([21])
   })
+
+  it('orders by ročník and season, not by start date', () => {
+    // start dates out of order, as in the local fixtures: zimný 44 starts after letný 44
+    const winter44 = makeSemester({id: 1, competition: 0, year: 44, season_code: 0, start: '2020-09-01T00:00:00Z'})
+    const summer44 = makeSemester({id: 0, competition: 0, year: 44, season_code: 1, start: '2020-02-01T00:00:00Z'})
+    const summer43 = makeSemester({id: 2, competition: 0, year: 43, season_code: 1, start: '2021-02-01T00:00:00Z'})
+
+    const history = getSemesterHistory(
+      [0, 1, 2].map((event) => makeRegistration(event)),
+      [winter44, summer43, summer44],
+      0,
+    )
+
+    expect(history[0].semesters.map(({id}) => id)).toStrictEqual([0, 1, 2])
+  })
 })
 
 describe(SemesterHistory, () => {
@@ -113,23 +128,18 @@ describe(SemesterHistory, () => {
       '/matik/poradie/40/zima',
       '/strom/poradie/49/leto',
     ])
-    expect(screen.getByText('40. ročník – 2025/2026 – letný semester')).toBeInTheDocument()
+    expect(screen.getByText('40. ročník – 2025/2026 (letný semester)')).toBeInTheDocument()
     expect(screen.queryByText(/41\. ročník/)).not.toBeInTheDocument()
   })
 
-  it('disables the buttons of a semester without series', async () => {
+  it('shows a semester without series without buttons', async () => {
     mockApi([makeRegistration(31)])
 
     renderWithProviders(<SemesterHistory />)
 
     const label = await screen.findByText(/12\. ročník/)
     const row = label.closest('.archive-row') as HTMLElement
-    const links = within(row).getAllByRole('link')
-    expect(links).toHaveLength(2)
-    for (const link of links) {
-      expect(link).toHaveAttribute('aria-disabled', 'true')
-      expect(link).not.toHaveAttribute('href')
-    }
+    expect(within(row).queryAllByRole('link')).toHaveLength(0)
   })
 
   it('shows the empty state without any semester', async () => {
