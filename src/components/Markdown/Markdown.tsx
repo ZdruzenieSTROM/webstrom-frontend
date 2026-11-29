@@ -8,7 +8,7 @@ import remarkGfm from 'remark-gfm'
 import remarkMath from 'remark-math'
 
 import {firaMath} from '@/theme/font'
-import {texDelimitersToDollars} from '@/utils/texDelimiters'
+import {normalizeMath} from '@/utils/normalizeMath'
 
 import {katexMacros} from './katexMacros'
 import {H1, H2, H3, MarkdownLink, Ol, P, Table, Td, Th, Ul} from './Texts'
@@ -21,7 +21,7 @@ type MarkdownProps = {
 const Empty: FC = () => <></>
 
 export const Markdown: FC<MarkdownProps> = ({content}) => {
-  const cleanContent = content ? texDelimitersToDollars(content) : ''
+  const cleanContent = content ? normalizeMath(content) : ''
 
   return (
     <Box

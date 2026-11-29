@@ -13,6 +13,16 @@ describe(Markdown, () => {
     expect(container.querySelector('.katex-html')?.textContent).toBe('6m2')
   })
 
+  it(String.raw`should render $$…$$ and \[…\] as display math wherever they stand`, () => {
+    const {container} = renderWithProviders(
+      <Markdown content={'Dokážte, že $$a \\geq b$$ pre $a > 0$.\r\n$$c^2$$\r\na \\[d^2\\] koniec.'} />,
+    )
+
+    expect(container.querySelectorAll('.katex-display')).toHaveLength(3)
+    expect(container.querySelectorAll('.katex')).toHaveLength(4)
+    expect(container.querySelector('.katex-error')).toBeNull()
+  })
+
   it(String.raw`should not let a \gdef in one text change the shared macros`, () => {
     renderWithProviders(<Markdown content={String.raw`$\gdef\foo{X}\foo$`} />)
 

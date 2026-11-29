@@ -6,7 +6,7 @@ import rehypeKatex from 'rehype-katex'
 import remarkGfm from 'remark-gfm'
 import remarkMath from 'remark-math'
 
-import {texDelimitersToDollars} from '@/utils/texDelimiters'
+import {normalizeMath} from '@/utils/normalizeMath'
 
 import {Header, MarkdownLink, Ol, Paragraph, Ul} from './PostMarkdownTexts'
 
@@ -33,7 +33,7 @@ export const PostMarkdown: FC<PostMarkdownProps> = ({content}) => {
       }}
       disallowedElements={['table']}
     >
-      {texDelimitersToDollars(content)}
+      {normalizeMath(content)}
     </ReactMarkdown>
   )
 }
