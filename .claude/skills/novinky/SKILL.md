@@ -68,22 +68,28 @@ Keep each in `.novinky/<yyyy-mm>/img/<repo>-<pr>.png`.
 
 Into `.novinky/<yyyy-mm>/`:
 
-- `draft.md` — the notes (format below) followed by **review notes**: low-confidence items, dropped PRs,
-  missing screenshots, open questions.
-- `release.md` — the GitHub Release body: the notes with images as release-asset URLs
-  (`https://github.com/ZdruzenieSTROM/webstrom-frontend/releases/download/novinky-<yyyy-mm>/<file>`).
-  Unverified that GitHub renders those inline; check on the first publish.
-- `discord.md` — the same notes as one Discord message: no tables or images inline, `**bold**` area tags,
-  under 2000 characters per message (split into several if needed), a link to the GitHub Release for
-  pictures.
+- `draft.md`: the notes (format below), then `---` and **review notes**: calls to check, dropped and
+  folded PRs, screenshots and what is still missing.
+- `images.json`: `{"<file in img/>": "<hosted URL>"}`. A picture taken from a PR keeps that PR's
+  `user-attachments` URL. Anything else (own captures, images that live on a branch the PR deletes after
+  merge) is uploaded with the `uploading-attachments` skill. Those uploads are public and permanent, so
+  check each image for personal data first.
+- `release.md`: `scripts/render.py .novinky/<yyyy-mm> .novinky/<yyyy-mm>/images.json > …/release.md`.
+  It drops the review notes and the `# ` title, and turns each `📷` line into a collapsed block.
+- `discord.md`: the same notes as one Discord message: no images, `**bold**` area tags, under 2000
+  characters (split if needed), ending with a link to the release for pictures.
 
-Format:
+Format of `draft.md`:
 
 ```markdown
 # Novinky na stránke — <mesiac rok>
 
 ### Pre účastníkov
-- **[Poradie]** Poradie sa načíta okamžite (predtým až niekoľko sekúnd). 📷
+- **[Poradie]** Poradie sa načíta za tretinu sekundy namiesto 2 sekúnd.
+- **[Zadania]** Tlačidlo „Vytlačiť“ vytlačí len zadania série.
+  📷 fe-946.png
+- **[Úlohy]** Náhľad vyzerá ako na stránke so zadaniami.
+  📷 fe-903-before.png → fe-903-after.jpg
 
 ### Opravovanie
 ### Admin
@@ -91,19 +97,30 @@ Format:
 One paragraph.
 
 ### Čoskoro
-- … (proposal: the person running this decides whether to keep it)
+- … (only while something is merged but not on prod; a proposal for the person running this)
 ```
 
-Slovak, tykanie, no jargon (no "RA", "endpoint", "N+1"). Leave out empty sections.
+`📷 a b` shows pictures side by side, `📷 a → b` as before / after. Slovak, tykanie, no jargon (no "RA",
+"endpoint", "N+1"). Leave out empty sections.
 
-## 5. Publish — only on an explicit yes
+## 5. Publish: a draft first, the release only on an explicit yes
 
-Show `draft.md`, take edits, then on a yes:
+A draft release is visible only to people with push access, notifies no one and creates no tag, so it is
+the place to check the rendering:
 
 ```bash
-gh release create novinky-<yyyy-mm> -R ZdruzenieSTROM/webstrom-frontend --target master \
-  --title "Novinky — <mesiac rok>" --notes-file .novinky/<yyyy-mm>/release.md .novinky/<yyyy-mm>/img/*
+gh release create novinky-<yyyy-mm> -R ZdruzenieSTROM/webstrom-frontend --draft \
+  --target <full master SHA> --title "Novinky — <mesiac rok>" --notes-file .novinky/<yyyy-mm>/release.md
 ```
 
-and tag the backend at the same point (`novinky-<yyyy-mm>` on the commit the notes ended at) so the next run
-starts there. Posting `discord.md` is the reader's choice, by hand.
+`--target` needs the full SHA. Update the body with
+`gh api -X PATCH repos/ZdruzenieSTROM/webstrom-frontend/releases/<id> -F body=@…/release.md`.
+The draft's page needs a GitHub login; the browser pane has none, so check it with the
+`uploading-attachments` skill's `agent-browser` profile (open every `<details>`, and every image's
+`naturalWidth` must be > 0).
+
+Publishing (`gh release edit <tag> --draft=false`) notifies everyone watching the repo's releases; deleting
+the release afterwards doesn't take that back. On the publish, also tag the backend
+(`novinky-<yyyy-mm>` on the commit the notes ended at) so the next run starts there. A published release
+stays editable (`gh release edit`), and the repo has immutable releases off. Posting `discord.md` is the
+reader's choice, by hand.

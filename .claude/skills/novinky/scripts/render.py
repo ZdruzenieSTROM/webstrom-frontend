@@ -1,0 +1,48 @@
+#!/usr/bin/env python3
+"""Turn draft.md into the GitHub Release body.
+
+usage: render.py <dir> <images.json>
+  <dir>          the run's folder (.novinky/<yyyy-mm>), with draft.md and img/
+  <images.json>  {"<file in img/>": "<hosted URL>"}: a PR's own user-attachments URL when the picture
+                 came from a PR, otherwise the URL the uploading-attachments skill returned. A release's
+                 own asset URLs don't render while it is a draft, so they can't be checked before publishing.
+
+In draft.md a bullet's pictures are one indented line under it:
+  📷 a.png b.jpg       pictures side by side
+  📷 a.png → b.png     before / after
+Each such line becomes a collapsed <details> block, so the list stays readable as text.
+Everything from the first `---` line on (the review notes) is left out.
+Prints the image files it used, one per line, to stderr — upload exactly those.
+"""
+import json
+import re
+import sys
+from pathlib import Path
+
+run, urls = Path(sys.argv[1]), json.loads(Path(sys.argv[2]).read_text())
+# The release title already says it; a `# ` heading would repeat it.
+draft = re.sub(r'\A# .*\n+', '', (run / 'draft.md').read_text().split('\n---\n')[0].rstrip('\n'))
+used = []
+
+
+def img(name, width):
+    if name not in urls:
+        sys.exit(f'no hosted URL for {name} in the images map')
+    used.append(name)
+    return f'<img width="{width}" src="{urls[name]}" />'
+
+
+def pictures(line):
+    spec = line.strip()[1:].strip()
+    if '→' in spec:
+        before, after = (s.strip() for s in spec.split('→'))
+        body = f'| Predtým | Teraz |\n  |---|---|\n  | {img(before, 360)} | {img(after, 360)} |'
+    else:
+        names = spec.split()
+        body = ' '.join(img(n, 640 if len(names) == 1 else 360) for n in names)
+    return f'  <details><summary>📷 Ukáž</summary>\n\n  {body}\n  </details>'
+
+
+out = [pictures(l) if re.match(r'^\s+📷', l) else l for l in draft.split('\n')]
+print('\n'.join(out))
+print('\n'.join(used), file=sys.stderr)

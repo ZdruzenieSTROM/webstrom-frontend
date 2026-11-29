@@ -8,6 +8,16 @@
 set -euo pipefail
 
 OUT=${1:?usage: gather.sh <out-dir> [fe-since-ref] [be-since-ref]}
+
+# The run makes a few hundred API calls; GitHub answers some with a 502/504 or a reset connection.
+gh() {
+  local i
+  for i in 1 2 3 4; do
+    command gh "$@" && return 0
+    sleep $((i * 5))
+  done
+  return 1
+}
 mkdir -p "$OUT"
 ORG=ZdruzenieSTROM
 
