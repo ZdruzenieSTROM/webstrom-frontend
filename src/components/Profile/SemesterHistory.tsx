@@ -88,8 +88,9 @@ export const SemesterHistory: FC = () => {
   )
 }
 
-// label in h3 like the rows of the archive; the buttons sit next to it when both fit
-// on one line, otherwise the whole button group moves to the next line (flex-wrap), right-aligned
+// label in h3 like the rows of the archive. Phones: the label, then the button pair on its own line, right-aligned.
+// From sm up: one row, the label takes the free space (and wraps if it must), so the buttons line up in one column
+// in every row instead of each row wrapping on its own
 const SemesterRow: FC<{seminar: Seminar; semester: Semester}> = ({seminar, semester}) => {
   // without series the route would fall back to the current semester, so no buttons
   const hasSeries = semester.series_set.length > 0
@@ -98,19 +99,17 @@ const SemesterRow: FC<{seminar: Seminar; semester: Semester}> = ({seminar, semes
     <Stack
       // ArchiveButton's hover colours key off this class
       className="archive-row"
-      direction="row"
-      flexWrap="wrap"
-      alignItems="baseline"
+      direction={{xs: 'column', sm: 'row'}}
+      alignItems={{xs: 'stretch', sm: 'baseline'}}
       columnGap={2}
       rowGap={0.5}
       sx={{px: 1, py: 0.5, '&:hover': {bgcolor: colors.black, color: colors.white}}}
     >
-      <Typography variant="h3" component="span">
+      <Typography variant="h3" component="span" sx={{flex: 1, minWidth: 0}}>
         {getSemesterLabel(semester)}
       </Typography>
       {hasSeries && (
-        // nowrap: the two buttons move to the next line together, never one under the other
-        <Stack direction="row" gap={0.5} ml="auto">
+        <Stack direction="row" gap={0.5} sx={{flexShrink: 0, alignSelf: {xs: 'flex-end', sm: 'auto'}}}>
           <ArchiveButton
             kind="problems"
             label="Zadania a riešenia"
