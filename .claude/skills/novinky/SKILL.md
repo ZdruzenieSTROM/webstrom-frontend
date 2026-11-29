@@ -8,7 +8,7 @@ description: Write the release notes ("Novinky na stránke") for vedúci and par
 Run by hand, usually once after a hackathon, when most of what was built is on prod. The output is for
 vedúci and participants, not developers: what they can now do, where, with a picture.
 
-**WIP** — the format is still being tuned; see `references/areas.md` for the sections and area tags.
+**WIP** — the format is still being tuned; see `references/areas.md` for the sections and subheaders.
 
 ## 1. Gather
 
@@ -46,7 +46,8 @@ the review notes, not into the text.
 
 Keep each in `.novinky/<yyyy-mm>/img/<repo>-<pr>.png`.
 
-- Reused from a PR: download the `user-attachments` URL.
+- Reused from a PR: its `user-attachments` URL goes straight into `images.json`; a local copy is only
+  needed to look at it.
 - Capture read-only views on **prod** (strom.sk) with the browser pane's existing staff session — never
   type into a field or save there. Anything that needs input, a save or a dialog: **test.strom.sk**, with
   throwaway data, and say what was created.
@@ -66,42 +67,63 @@ Keep each in `.novinky/<yyyy-mm>/img/<repo>-<pr>.png`.
 
 ## 4. Write
 
+Two readers: most people read only the Discord message, a few open the release for everything. So the
+release is complete and the Discord message is short.
+
 Into `.novinky/<yyyy-mm>/`:
 
-- `draft.md`: the notes (format below), then `---` and **review notes**: calls to check, dropped and
-  folded PRs, screenshots and what is still missing.
-- `images.json`: `{"<file in img/>": "<hosted URL>"}`. A picture taken from a PR keeps that PR's
-  `user-attachments` URL. Anything else (own captures, images that live on a branch the PR deletes after
-  merge) is uploaded with the `uploading-attachments` skill. Those uploads are public and permanent, so
-  check each image for personal data first.
+- `draft.md`: the release notes (format below), then `---` and **review notes**: calls to check, what
+  was dropped or folded, which bullets have no picture and why.
+- `images.json`: `{"<name>": "<hosted URL>"}`. A picture from a PR keeps that PR's `user-attachments`
+  URL. Own captures are uploaded the way `AGENTS.md` § Screenshots in PRs says (`gh pr edit|comment
+  --attach`, gh ≥ 2.99): onto the run's own PR when there is one, otherwise ask where to attach them,
+  since an upload needs a PR and is public and permanent. Check every image for personal data first.
 - `release.md`: `scripts/render.py .novinky/<yyyy-mm> .novinky/<yyyy-mm>/images.json > …/release.md`.
-  It drops the review notes and the `# ` title, and turns each `📷` line into a collapsed block.
-- `discord.md`: the same notes as one Discord message: no images, `**bold**` area tags, under 2000
-  characters (split if needed), ending with a link to the release for pictures.
+  It drops the review notes and the `# ` title, expands `{fe#903 be#657}` into PR links and the authors'
+  @handles, and turns each `📷` line into a collapsed block.
+- `discord.md`: 5 – 10 highlights for people who won't click further, in two groups (Pre účastníkov,
+  Pre vedúcich), no images, no PR links, ending with the link to the release.
 
 Format of `draft.md`:
 
 ```markdown
 # Novinky na stránke — <mesiac rok>
 
-### Pre účastníkov
-- **[Poradie]** Poradie sa načíta za tretinu sekundy namiesto 2 sekúnd.
-- **[Zadania]** Tlačidlo „Vytlačiť“ vytlačí len zadania série.
+## Pre účastníkov
+
+#### Poradie
+- Poradie sa načíta za tretinu sekundy namiesto 2 sekúnd. {be#663}
+
+#### Zadania
+- Tlačidlo **Vytlačiť** vytlačí len zadania série. {fe#946}
   📷 fe-946.png
-- **[Úlohy]** Náhľad vyzerá ako na stránke so zadaniami.
-  📷 fe-903-before.png → fe-903-after.jpg
+- Vzorce sú zase na samostatnom riadku. {fe#940}
+  📷 fe-940-before → fe-940-after
 
-### Opravovanie
-### Admin
-### Technické
-One paragraph.
+## Opravovanie
+## Admin
+## Pripravujeme
+- Backend support for a feature the site doesn't show yet. {be#659}
 
-### Čoskoro
+## Technické
+#### Bezpečnosť
+#### Aktualizácie
+- Next.js 16.0.7 → 16.4.6, React 19.2.1 → 19.3.1. {fe#880}
+#### Server a nasadzovanie
+#### Monitoring chýb
+#### Vývoj
+
+## Čoskoro
 - … (only while something is merged but not on prod; a proposal for the person running this)
 ```
 
-`📷 a b` shows pictures side by side, `📷 a → b` as before / after. Slovak, tykanie, no jargon (no "RA",
-"endpoint", "N+1"). Leave out empty sections.
+- `####` subheaders are the page or part of the site the change lives on (`references/areas.md`).
+- Every bullet ends with its PRs in `{…}`; a change made of a FE and a BE PR lists both.
+- Use a **before → after** pair wherever the PR has one; a single picture only when there is no "before".
+- Technické is complete and structured too: versions as `old → new`, read from `package.json`,
+  `requirements.txt` and the Dockerfile at both ends of the range, never from memory. Security fixes say
+  plainly what was exposed.
+- Slovak, tykanie, no jargon outside Technické (no "RA", "endpoint", "N+1"). Leave out empty sections.
 
 ## 5. Publish: a draft first, the release only on an explicit yes
 
@@ -115,12 +137,11 @@ gh release create novinky-<yyyy-mm> -R ZdruzenieSTROM/webstrom-frontend --draft 
 
 `--target` needs the full SHA. Update the body with
 `gh api -X PATCH repos/ZdruzenieSTROM/webstrom-frontend/releases/<id> -F body=@…/release.md`.
-The draft's page needs a GitHub login; the browser pane has none, so check it with the
-`uploading-attachments` skill's `agent-browser` profile (open every `<details>`, and every image's
-`naturalWidth` must be > 0).
+The draft's page needs a GitHub login. Open every `<details>` and check that every image's `naturalWidth`
+is > 0 in a browser that is signed in to GitHub.
 
 Publishing (`gh release edit <tag> --draft=false`) notifies everyone watching the repo's releases; deleting
 the release afterwards doesn't take that back. On the publish, also tag the backend
 (`novinky-<yyyy-mm>` on the commit the notes ended at) so the next run starts there. A published release
-stays editable (`gh release edit`), and the repo has immutable releases off. Posting `discord.md` is the
-reader's choice, by hand.
+stays editable (`gh release edit`), and the repo has immutable releases off. The @handles in the notes
+notify those people on publish too. Posting `discord.md` is the reader's choice, by hand.

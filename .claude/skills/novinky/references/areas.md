@@ -13,21 +13,24 @@ the participant it belongs to as **Riešiteľ**.
 | **Pre účastníkov** | participants, parents, teachers | the public site: Zadania, Poradie, Minulé ročníky, Akcie, Kalendár, Profil, Registrácia, odovzdávanie riešení |
 | **Opravovanie** | vedúci who grade | `/{seminar}/admin/opravovanie`, `/admin/opravit-ulohu`: grading, points, corrected-solution uploads |
 | **Admin** | vedúci who run the seminar | react-admin at `/admin` |
-| **Technické** | anyone curious | upgrades, security, monitoring, infrastructure, developer tooling — one short paragraph, no screenshots |
+| **Pripravujeme** | anyone curious | backend support for a feature the site doesn't show yet |
+| **Technické** | anyone curious | `####` Bezpečnosť, Aktualizácie (`old → new`), Server a nasadzovanie, Monitoring chýb, Vývoj; no screenshots |
 | **Čoskoro** | proposal for the person running the skill | merged but not on prod yet — they decide whether to wait, drop it, or keep it |
 
 Speed is user-facing: a faster page goes under the section of the people who load it, with the number
 (`1646 → 6` database queries is a developer number; say what the reader feels if the PR measured it —
 seconds, "okamžite" — and keep the query count only as the supporting fact).
 
-## Area tags
+## Subheaders
 
-Format: `- **[Area]** what changed, said as what the reader can now do. 📷`
+Within a section, each `####` subheader is the page or part of the site where the reader meets the change.
+Prefer these; add a new one only when nothing fits.
 
-The area is the place the reader goes to see it. Prefer these; add new ones only when nothing fits.
+- Pre účastníkov: `Zadania`, `Odovzdávanie riešení`, `Poradie`, `Minulé ročníky`, `Akcie`, `Kalendár`,
+  `Profil`, `Registrácia`, `Celá stránka` (navigation, loading, layout everywhere)
+- Opravovanie: `Body`, `Opravené riešenia (ZIP)`, `Diskusia k úlohám`, `Administrácia semestra`
+- Admin: `Celý admin` (menu, language, behaviour shared by every form and list), then the resource as the
+  menu shows it (`Úlohy`, `Série`, `Semestre`, `Riešenia`, `Registrácie do aktivít a profily`, `Novinky`, …)
 
-- Pre účastníkov: `Zadania`, `Riešenia` (submitting), `Poradie`, `Minulé ročníky`, `Akcie`, `Kalendár`, `Profil`, `Registrácia`, `Celý web` (navigation, loading, layout everywhere)
-- Opravovanie: `Opravovanie`, `Body`, `Opravené riešenia`
-- Admin: the resource name in plural as the menu shows it (`Úlohy`, `Série`, `Semestre`, `Registrácie do aktivít`, `Používateľské profily`, `Novinky`, …), plus `Menu` and `Formuláre` (behaviour shared by every edit form: inputs, validation, unsaved-changes warning)
-
-Inputs (dates, numbers, file fields) belong to `Formuláre` unless the change is about one resource.
+A change for vedúci that sits on a public page (moderating the discussion under Zadania) goes under
+Opravovanie or Admin, with the page in the subheader.

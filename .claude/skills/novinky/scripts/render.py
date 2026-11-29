@@ -7,6 +7,9 @@ usage: render.py <dir> <images.json>
                  came from a PR, otherwise the URL the uploading-attachments skill returned. A release's
                  own asset URLs don't render while it is a draft, so they can't be checked before publishing.
 
+A bullet ends with the PRs behind it, e.g. `{fe#903 fe#919 be#657}`. It becomes links to them and
+the @handles of their authors, read from prs.json in the same folder.
+
 In draft.md a bullet's pictures are one indented line under it:
   📷 a.png b.jpg       pictures side by side
   📷 a.png → b.png     before / after
@@ -20,6 +23,25 @@ import sys
 from pathlib import Path
 
 run, urls = Path(sys.argv[1]), json.loads(Path(sys.argv[2]).read_text())
+REPO = {'fe': 'webstrom-frontend', 'be': 'webstrom-backend'}
+authors = {(p['repo'], p['number']): p['author'] for p in json.loads((run / 'prs.json').read_text())}
+
+
+def refs(match):
+    links, people = [], []
+    for ref in match.group(1).split():
+        side, number = ref.split('#')
+        repo = REPO[side]
+        label = f'#{number}' if side == 'fe' else f'BE #{number}'
+        links.append(f'[{label}](https://github.com/ZdruzenieSTROM/{repo}/pull/{number})')
+        author = authors.get((repo, int(number)))
+        if author is None:
+            sys.exit(f'{ref} is not in prs.json')
+        # Bots get no mention; a person is credited once per bullet.
+        if not author.startswith('app/') and f'@{author}' not in people:
+            people.append(f'@{author}')
+    return f' <sub>{", ".join(links)} · {" ".join(people)}</sub>'
+
 # The release title already says it; a `# ` heading would repeat it.
 draft = re.sub(r'\A# .*\n+', '', (run / 'draft.md').read_text().split('\n---\n')[0].rstrip('\n'))
 used = []
@@ -43,6 +65,6 @@ def pictures(line):
     return f'  <details><summary>📷 Ukáž</summary>\n\n  {body}\n  </details>'
 
 
-out = [pictures(l) if re.match(r'^\s+📷', l) else l for l in draft.split('\n')]
+out = [pictures(l) if re.match(r'^\s+📷', l) else re.sub(r' *\{([^{}]*#[^{}]*)\}$', refs, l) for l in draft.split('\n')]
 print('\n'.join(out))
 print('\n'.join(used), file=sys.stderr)
