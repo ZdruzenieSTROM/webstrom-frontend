@@ -143,11 +143,12 @@ not only over hand-picked examples: real values carry the cases nobody thinks of
 ## Screenshots in PRs
 
 - Attach images and videos through GitHub's own upload: drag-and-drop in the web editor, or
-  `gh pr create|edit|comment --attach <file>` (gh ≥ 2.99) from a terminal or an agent. With `--body-file`,
-  a local path in the body (`![after: menu open](./after.png)`) is replaced by the uploaded URL and keeps
-  its alt text; attached files the body doesn't reference are appended.
+  `gh pr create|edit|comment --attach <file>` (gh ≥ 2.99, write access to the repo; from a fork only the web
+  editor works) from a terminal or an agent. With `--body-file`, a local path in the body
+  (`![after: menu open](./after.png)`) is replaced by the uploaded URL and keeps its alt text; attached files
+  the body doesn't reference are appended.
 - Don't commit screenshots, neither into the PR nor to a side branch: every clone fetches them, and the
   images break when the branch is deleted.
-- Uploads are public, because the repo is, and cannot be deleted. Use test data, and nothing only admins
-  see about real people (emails, addresses, phone numbers, unpublished points); crop or blur it out, and
-  look at the file before uploading.
+- Uploads are public, because the repo is, and you can't delete them yourself. Use test data: no real
+  participants' names, nor anything only admins see about real people (emails, addresses, phone numbers,
+  unpublished points). Crop or blur it out, and look at the file before uploading.
