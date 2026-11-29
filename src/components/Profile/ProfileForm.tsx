@@ -6,6 +6,7 @@ import {SubmitHandler, useForm} from 'react-hook-form'
 
 import {apiOptions} from '@/api/api'
 import {FormInput} from '@/components/FormItems/FormInput/FormInput'
+import {slovakNbsp} from '@/utils/slovakNbsp'
 import {useProfile} from '@/utils/useProfile'
 import {useSeminarInfo} from '@/utils/useSeminarInfo'
 
@@ -107,7 +108,7 @@ export const ProfileForm: FC = () => {
         <FormInput control={control} name="first_name" label="krstné meno*" rules={requiredRule} disabled={true} />
         <FormInput control={control} name="last_name" label="priezvisko*" rules={requiredRule} disabled={true} />
         <p style={{fontWeight: 'bold', textAlign: 'left'}}>
-          Pre zmenu mena a priezviska nám napíšte na:{' '}
+          {slovakNbsp('Pre zmenu mena a priezviska nám napíš na:')}{' '}
           <InlineLink href="mailto:webmaster@strom.sk">webmaster@strom.sk</InlineLink>
         </p>
         <SchoolSubForm control={control} watch={watch} setValue={setValue} gap={2} />

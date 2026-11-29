@@ -1,5 +1,6 @@
 import {describe, expect, it} from 'vitest'
 
+import {NBSP} from '@/utils/slovakNbsp'
 import {renderWithProviders} from '@/utils/testUtils'
 
 import {katexMacros} from './katexMacros'
@@ -27,5 +28,15 @@ describe(Markdown, () => {
     renderWithProviders(<Markdown content={String.raw`$\gdef\foo{X}\foo$`} />)
 
     expect(Object.keys(katexMacros)).not.toContain(String.raw`\foo`)
+  })
+
+  it('should put non-breaking spaces into the text but not into math or link URLs', () => {
+    const {container} = renderWithProviders(<Markdown content="Ideme v $x$ a [v dome](https://a.sk/v-dome)" />)
+
+    // raw textContent: getByText would normalise the NBSPs to spaces
+    expect(container.textContent).toContain(`Ideme v${NBSP}`)
+    expect(container.textContent).toContain(`a${NBSP}v${NBSP}dome`)
+    expect(container.querySelector('.katex-error')).toBeNull()
+    expect(container.querySelector('a')?.getAttribute('href')).toBe('https://a.sk/v-dome')
   })
 })

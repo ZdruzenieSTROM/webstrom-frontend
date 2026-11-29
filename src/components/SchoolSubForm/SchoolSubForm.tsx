@@ -4,6 +4,7 @@ import {useEffect, useMemo, useState} from 'react'
 import {Control, UseFormSetValue, UseFormWatch} from 'react-hook-form'
 
 import {apiOptions} from '@/api/api'
+import {slovakNbsp} from '@/utils/slovakNbsp'
 
 import {FormAutocomplete} from '../FormItems/FormAutocomplete/FormAutocomplete'
 import {FormCheckbox} from '../FormItems/FormCheckbox/FormCheckbox'
@@ -107,7 +108,7 @@ export const SchoolSubForm = ({control, watch, setValue, gap}: SchoolSubFormProp
       <FormCheckbox
         control={control}
         name="school_not_found"
-        label="moja škola sa v zozname nenachádza"
+        label={slovakNbsp('moja škola sa v zozname nenachádza')}
         disabled={without_school}
       />
       {school_not_found && (

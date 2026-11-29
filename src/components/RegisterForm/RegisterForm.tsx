@@ -7,6 +7,7 @@ import {SubmitHandler, useForm, useFormState} from 'react-hook-form'
 
 import {apiOptions} from '@/api/api'
 import {FormInput} from '@/components/FormItems/FormInput/FormInput'
+import {slovakNbsp} from '@/utils/slovakNbsp'
 import {useAlert} from '@/utils/useAlert'
 import {useSeminarInfo} from '@/utils/useSeminarInfo'
 
@@ -112,7 +113,7 @@ export const RegisterForm: FC = () => {
   const phoneRule = {
     validate: (val?: string) => {
       if (val && !/^(\+\d{10,12})$/u.test(val.replaceAll(/\s+/gu, '')))
-        return '* Zadaj telefónne číslo vo formáte s predvoľbou (napr. +421 123 456 789).'
+        return slovakNbsp('* Zadaj telefónne číslo vo formáte s predvoľbou (napr. +421 123 456 789).')
     },
   }
   const nameRule = {
@@ -179,8 +180,9 @@ export const RegisterForm: FC = () => {
             * takto označené polia sú povinné
           </Typography>
           <Typography variant="body2">
-            Vyplnením a odoslaním registrácie beriem na vedomie, že moje osobné údaje budú spracované v súlade so
-            zákonom o ochrane osobných údajov. Bližšie informácie
+            {slovakNbsp(
+              'Vyplnením a odoslaním registrácie beriem na vedomie, že moje osobné údaje budú spracované v súlade so zákonom o ochrane osobných údajov. Bližšie informácie',
+            )}{' '}
             <Link href={`./gdpr`} target="_blank">
               nájdeš tu
             </Link>

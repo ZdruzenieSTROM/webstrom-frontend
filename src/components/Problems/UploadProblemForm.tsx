@@ -6,6 +6,7 @@ import {useDropzone} from 'react-dropzone'
 import {apiOptions} from '@/api/api'
 import {CloseButton} from '@/components/CloseButton/CloseButton'
 import {Accept} from '@/utils/dropzoneAccept'
+import {slovakNbsp} from '@/utils/slovakNbsp'
 import {useAlert} from '@/utils/useAlert'
 
 import {Button} from '../Clickable/Button'
@@ -42,7 +43,9 @@ export const UploadProblemForm: FC<{
         // eslint-disable-next-line no-console
         console.warn(response)
         alert(
-          'Niečo sa ASI pokazilo, skontroluj, či bolo riešenie nahrané, a ak si technický typ, môžeš pozrieť chybu v konzole.',
+          slovakNbsp(
+            'Niečo sa ASI pokazilo, skontroluj, či bolo riešenie nahrané, a ak si technický typ, môžeš pozrieť chybu v konzole.',
+          ),
         )
       }
       setDisplayActions(true)
@@ -93,9 +96,11 @@ export const UploadProblemForm: FC<{
     setDisplayActions(true)
   }
 
-  const alertMessage = isAfterDeadline
-    ? 'Toto riešenie nahrávaš PO TERMÍNE. Nahraním nového riešenia prepíšeš svoje predošlé odovzdanie a pri hodnotení budeme zohľadnovať len toto nové riešenie.'
-    : 'Nahraním nového riešenia prepíšeš svoje predošlé odovzdanie a pri hodnotení budeme zohľadnovať len toto nové riešenie.'
+  const alertMessage = slovakNbsp(
+    isAfterDeadline
+      ? 'Toto riešenie nahrávaš PO TERMÍNE. Nahraním nového riešenia prepíšeš svoje predošlé odovzdanie a pri hodnotení budeme zohľadnovať len toto nové riešenie.'
+      : 'Nahraním nového riešenia prepíšeš svoje predošlé odovzdanie a pri hodnotení budeme zohľadnovať len toto nové riešenie.',
+  )
 
   return (
     <Stack
@@ -123,7 +128,9 @@ export const UploadProblemForm: FC<{
         open={displayAiPolicyDialog}
         close={cancelSubmission}
         title="Čestné prehlásenie"
-        contentText="Prehlasujem, že som pri riešení úlohy nepoužil/a umelú inteligenciu spôsobom, ktorý by bol v rozpore s pravidlami súťaže."
+        contentText={slovakNbsp(
+          'Prehlasujem, že som pri riešení úlohy nepoužil/a umelú inteligenciu spôsobom, ktorý by bol v rozpore s pravidlami súťaže.',
+        )}
         actions={
           <>
             <Button variant="button2" onClick={confirmAiPolicy}>
@@ -169,9 +176,9 @@ export const UploadProblemForm: FC<{
               text="Vlož riešenie vo formáte pdf"
             />
             <Typography variant="body2" textAlign="center">
-              Dbaj na čitateľnosť riešenia - namiesto odfotenia zo zošita ho radšej napíš na čistý papier formátu A4,
-              oskenuj (prípadne využi mobilné aplikácie, ktoré skener nahradia) a nahraj ho správne orientované. Ak máš
-              riešenie v inom formáte ako PDF, skonvertuj ho napríklad pomocou stránky{' '}
+              {slovakNbsp(
+                'Dbaj na čitateľnosť riešenia - namiesto odfotenia zo zošita ho radšej napíš na čistý papier formátu A4, oskenuj (prípadne využi mobilné aplikácie, ktoré skener nahradia) a nahraj ho správne orientované. Ak máš riešenie v inom formáte ako PDF, skonvertuj ho napríklad pomocou stránky',
+              )}{' '}
               <InlineLink href="https://www.ilovepdf.com/">ilovepdf.com</InlineLink>.
             </Typography>
           </>

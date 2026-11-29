@@ -9,6 +9,7 @@ import remarkMath from 'remark-math'
 
 import {firaMath} from '@/theme/font'
 import {normalizeMath} from '@/utils/normalizeMath'
+import {remarkSlovakNbsp} from '@/utils/slovakNbsp'
 
 import {katexMacros} from './katexMacros'
 import {H1, H2, H3, MarkdownLink, Ol, P, Table, Td, Th, Ul} from './Texts'
@@ -36,7 +37,7 @@ export const Markdown: FC<MarkdownProps> = ({content}) => {
       }}
     >
       <ReactMarkdown
-        remarkPlugins={[remarkGfm, remarkMath]}
+        remarkPlugins={[remarkGfm, remarkMath, remarkSlovakNbsp]}
         // a copy per render: KaTeX writes `\gdef` definitions into `macros`, so a shared object would leak them
         // into every later formula, on the server across requests too
         rehypePlugins={[[rehypeKatex, {output: 'html', macros: {...katexMacros}}]]}
