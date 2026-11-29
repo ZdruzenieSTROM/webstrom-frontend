@@ -16,7 +16,8 @@ type ProblemsPrintHeaderProps = {
 
 // shown only in print, replaces the page title and the banner hidden by PageLayout
 export const ProblemsPrintHeader: FC<ProblemsPrintHeaderProps> = ({seminar, semester, series}) => (
-  <Stack sx={{displayScreen: 'none'}}>
+  // MUI has `displayPrint` but no `displayScreen`: hide by default, show in print
+  <Stack sx={{display: 'none', displayPrint: 'flex'}}>
     <Typography variant="h2" component="span">
       {seminarTitle[seminar]} - {getSemesterYear(semester)}, {getSemesterName(semester)}
     </Typography>
