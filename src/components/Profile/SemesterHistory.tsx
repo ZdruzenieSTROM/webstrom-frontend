@@ -77,8 +77,11 @@ export const SemesterHistory: FC = () => {
                     key={semester.id}
                     label={getSemesterLabel(semester)}
                     labelVariant="body1"
-                    // body1 is justified in the theme: a label wrapped on a phone would get wide gaps
+                    // body1 is justified in the theme: a label that still wraps would get wide gaps
                     labelSx={{textAlign: 'left'}}
+                    // phone: label on its own line, buttons on the next, instead of both sides wrapping
+                    sx={{flexDirection: {xs: 'column', sm: 'row'}}}
+                    buttonsSx={{alignSelf: {xs: 'flex-end', sm: 'auto'}}}
                   >
                     <ArchiveButton
                       kind="problems"
