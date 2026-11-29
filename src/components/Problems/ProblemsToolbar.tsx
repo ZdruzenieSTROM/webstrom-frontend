@@ -11,7 +11,7 @@ type ProblemsToolbarProps = {
 }
 
 export const ProblemsToolbar: FC<ProblemsToolbarProps> = ({rulesOrResults, magazineUrl, canPrint}) => (
-  <Stack direction="row" gap={{xs: 1, sm: 2}} flexWrap="wrap" justifyContent="end">
+  <Stack direction="row" gap={{xs: 1, sm: 2}} flexWrap="wrap" justifyContent="end" ml="auto">
     <Link variant="button2" href={rulesOrResults.href}>
       {rulesOrResults.label}
     </Link>
