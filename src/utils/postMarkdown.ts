@@ -4,8 +4,7 @@ import remarkMath from 'remark-math'
 import remarkParse from 'remark-parse'
 import {unified} from 'unified'
 
-// TeX delimiters \( \) and \[ \] -> $ and $$, so remark-math understands them
-export const cleanPostMarkdown = (value: string) => value.replaceAll(/\\\(|\\\)/g, '$').replaceAll(/\\\[|\\]/g, '$$')
+import {normalizeMath} from './normalizeMath'
 
 // rovnake remark pluginy ako v PostMarkdown, aby detekcia sedela s tym, co sa naozaj vyrenderuje ako odkaz
 const parser = unified().use(remarkParse).use(remarkGfm).use(remarkMath)
@@ -20,6 +19,6 @@ const collectLinks = (node: Nodes, acc: string[]) => {
 export const findMarkdownLinks = (value: string): string[] => {
   if (!value) return []
   const links: string[] = []
-  collectLinks(parser.parse(cleanPostMarkdown(value)), links)
+  collectLinks(parser.parse(normalizeMath(value)), links)
   return links
 }

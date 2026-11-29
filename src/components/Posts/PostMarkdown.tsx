@@ -6,7 +6,7 @@ import rehypeKatex from 'rehype-katex'
 import remarkGfm from 'remark-gfm'
 import remarkMath from 'remark-math'
 
-import {cleanPostMarkdown} from '@/utils/postMarkdown'
+import {normalizeMath} from '@/utils/normalizeMath'
 
 import {Header, MarkdownLink, Ol, Paragraph, Ul} from './PostMarkdownTexts'
 
@@ -33,7 +33,7 @@ export const PostMarkdown: FC<PostMarkdownProps> = ({content}) => {
       }}
       disallowedElements={['table']}
     >
-      {cleanPostMarkdown(content)}
+      {normalizeMath(content)}
     </ReactMarkdown>
   )
 }
