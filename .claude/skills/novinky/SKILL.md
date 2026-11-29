@@ -53,8 +53,9 @@ Keep each in `.novinky/<yyyy-mm>/img/<repo>-<pr>.png`.
 - Crop to the part that changed; one image per bullet, two for a before/after.
 - Public pages: headless Chrome writes a file directly —
   `"/Applications/Google Chrome.app/Contents/MacOS/Google Chrome" --headless=new --hide-scrollbars --window-size=1280,900 --virtual-time-budget=8000 --user-data-dir="$(mktemp -d)" --screenshot="$PWD/img/<name>.png" <url>`.
-  The browser pane holds the staff session but its screenshots don't land on disk; logged-in captures
-  stay on the review list for the person running this, or go through Playwright with a test login.
+  Logged-in views: the browser pane, which usually holds a staff session on prod and test. Each
+  `computer` screenshot is also written to disk; its result names the file (`[Image: source: …jpg]`).
+  Take it at `scale: 1` and copy that file into `img/`.
 - Admin names on prod lag `master` while a rename is undeployed; a screenshot taken before the rename
   ships shows the old names.
 
