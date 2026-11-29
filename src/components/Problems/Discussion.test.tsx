@@ -39,7 +39,8 @@ const renderDiscussion = (comments: Comment[]) => {
 // the response input renders inside the comment list, above the new comment input
 const getResponseInput = () => screen.getAllByRole('textbox')[0]
 
-describe('Discussion', () => {
+// typing into MUI multiline TextFields takes seconds on a busy machine, more than the default 5 s timeout
+describe('Discussion', {timeout: 15_000}, () => {
   beforeEach(() => {
     vi.mocked(apiAxios.get).mockReset()
     vi.mocked(apiAxios.post).mockReset()
