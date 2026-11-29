@@ -13,7 +13,7 @@ vedúci and participants, not developers: what they can now do, where, with a pi
 ## 1. Gather
 
 ```bash
-.claude/skills/novinky/scripts/gather.sh .novinky/<yyyy-mm> [fe-since] [be-since]
+.claude/skills/novinky/scripts/gather.sh .novinky/<yyyy-mm-dd> [fe-since] [be-since]
 ```
 
 The range starts at the latest `novinky-*` tag in each repo (the prod commits the previous notes covered).
@@ -54,7 +54,7 @@ the review notes, not into the text.
 
 ## 3. Screenshots
 
-Own captures go to `.novinky/<yyyy-mm>/img/`; their names are the keys in `images.json` and in the `📷`
+Own captures go to `.novinky/<yyyy-mm-dd>/img/`; their names are the keys in `images.json` and in the `📷`
 lines (`fe-946.png`, `fe-940-before`). Pictures reused from a PR need no file.
 
 - Reused from a PR: its `user-attachments` URL goes straight into `images.json`; a local copy is only
@@ -84,7 +84,7 @@ lines (`fe-946.png`, `fe-940-before`). Pictures reused from a PR need no file.
 Two readers: most people read only the Discord message, a few open the release for everything. So the
 release is complete and the Discord message is short.
 
-Into `.novinky/<yyyy-mm>/`:
+Into `.novinky/<yyyy-mm-dd>/`:
 
 - `draft.md`: the release notes (format below), then `---` and **review notes**: calls to check, what
   was dropped or folded, which bullets have no picture and why.
@@ -93,7 +93,7 @@ Into `.novinky/<yyyy-mm>/`:
   --attach`, gh ≥ 2.99) as a comment on the PR whose change the picture shows (`gh pr comment <n>
   --attach`), where it also documents that change. Uploads are public and permanent: check every image for
   personal data first, and upload only after the person agreed to the picture.
-- `release.md`: `scripts/render.py .novinky/<yyyy-mm> .novinky/<yyyy-mm>/images.json > …/release.md`.
+- `release.md`: `scripts/render.py .novinky/<yyyy-mm-dd> .novinky/<yyyy-mm-dd>/images.json > …/release.md`.
   It drops the review notes and the `# ` title, expands `{fe#903 be#657}` into PR links and the authors'
   @handles, and turns each `📷` line into a collapsed block. A picture with no hosted URL yet renders as
   `MISSING:<name>` and is listed on stderr, so the notes can be reviewed before uploading; a release body
@@ -105,7 +105,7 @@ Into `.novinky/<yyyy-mm>/`:
   the release. No PR links or @handles. Last line: `-# Všetko ostatné aj s obrázkami pred a po: <link>`.
   Pictures are dragged into the message by hand: suggest 3 – 4 "after" shots of the changes most people
   will meet (participants first); before/after pairs don't read in Discord's gallery. The release link is
-  `https://github.com/ZdruzenieSTROM/webstrom-frontend/releases/tag/novinky-<yyyy-mm>`, which works only
+  `https://github.com/ZdruzenieSTROM/webstrom-frontend/releases/tag/novinky-<yyyy-mm-dd>`, which works only
   once the release is published.
 
 Format of `draft.md`:
@@ -154,19 +154,22 @@ Format of `draft.md`:
 ## 5. Publish: a draft first, the release only on an explicit yes
 
 A draft release is visible only to people with push access, notifies no one and creates no tag, so it is
-the place to check the rendering. First look for an existing one, draft or published: `gh release view novinky-<yyyy-mm> -R
+the place to check the rendering. First look for an existing one, draft or published: `gh release view novinky-<yyyy-mm-dd> -R
 ZdruzenieSTROM/webstrom-frontend` finds a draft by its pending tag too. If it exists, update its body (below)
 rather than create a second one. Otherwise:
 
 ```bash
-gh release create novinky-<yyyy-mm> -R ZdruzenieSTROM/webstrom-frontend --draft \
-  --target <full FE prod SHA> --title "Novinky — <mesiac rok>" --notes-file .novinky/<yyyy-mm>/release.md
+gh release create novinky-<yyyy-mm-dd> -R ZdruzenieSTROM/webstrom-frontend --draft \
+  --target <full FE prod SHA> --title "Novinky — <mesiac rok>" --notes-file .novinky/<yyyy-mm-dd>/release.md
 ```
 
-The tags mark the **prod** commits (the `headSha` of the last successful `deploy-prod.yml` run), not
+The tag is `novinky-<yyyy-mm-dd>`, the day the notes are first published: there can be more than one
+release in a month. The title names the period the notes cover ("Novinky — november 2026"). An update
+(section 6) keeps both. `gather.sh` picks the latest `novinky-*` tag by name, which the date format keeps in
+order. The tags mark the **prod** commits (the `headSha` of the last successful `deploy-prod.yml` run), not
 `master`: PRs under Čoskoro are past the tag, so the next run gathers them again and moves them into their
 section. `--target` needs the full SHA. Update an existing release's body with
-`gh release edit novinky-<yyyy-mm> -R ZdruzenieSTROM/webstrom-frontend --notes-file …/release.md`. Not with
+`gh release edit novinky-<yyyy-mm-dd> -R ZdruzenieSTROM/webstrom-frontend --notes-file …/release.md`. Not with
 a plain `gh api -X PATCH …/releases/<id> -F body=…`: on a draft that resets the pending tag to `untagged-…`
 (seen 2026-11-29), and `gh release view <tag>` stops finding it.
 The draft's page needs a GitHub login. Open every `<details>` and check that every image's `naturalWidth`
@@ -174,7 +177,7 @@ is > 0 in a browser that is signed in to GitHub.
 
 Publishing (`gh release edit <tag> --draft=false`) notifies everyone watching the repo's releases; deleting
 the release afterwards doesn't take that back. On the publish, also tag the backend
-(`novinky-<yyyy-mm>` on the BE prod SHA) so the next run starts there. A published release
+(`novinky-<yyyy-mm-dd>` on the BE prod SHA) so the next run starts there. A published release
 stays editable (`gh release edit`), and the repo has immutable releases off. The @handles in the notes
 notify those people on publish too. Posting `discord.md` is the reader's choice, by hand.
 
@@ -195,14 +198,14 @@ Then the same release grows rather than a new one appearing.
    - `discord.md`: the full message, updated. The author of the original message can edit it in place.
    - `discord-update.md`: only the new changes ("Doplnenie k novinkám z <d. m.>: …") with the release link,
      for anyone else to post as a reply in the original thread or as a new message.
-4. **Update the release** on an explicit yes: `gh release edit novinky-<yyyy-mm> -R
+4. **Update the release** on an explicit yes: `gh release edit novinky-<yyyy-mm-dd> -R
    ZdruzenieSTROM/webstrom-frontend --notes-file …/release.md`. Unverified whether an edit notifies watchers the way publishing does;
    note what happens on the first update.
 5. **Move both tags** to the current prod SHAs, so the next run starts after them. Update the
    ref in place:
 
    ```bash
-   gh api -X PATCH repos/ZdruzenieSTROM/<repo>/git/refs/tags/novinky-<yyyy-mm> -f sha=<full SHA> -F force=true
+   gh api -X PATCH repos/ZdruzenieSTROM/<repo>/git/refs/tags/novinky-<yyyy-mm-dd> -f sha=<full SHA> -F force=true
    ```
 
    Don't delete and recreate the tag: the release hangs on it. Moving is possible only while the repo keeps
