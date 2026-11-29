@@ -12,6 +12,7 @@ export const DateTimeField: FC<FieldProps> = ({source}) => (
       hour: '2-digit',
       minute: '2-digit',
       second: '2-digit',
+      timeZoneName: 'short',
       year: 'numeric',
       month: 'numeric',
       day: 'numeric',

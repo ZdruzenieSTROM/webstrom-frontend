@@ -313,9 +313,6 @@ export const sk_SK = {
       replace_content: 'Tvoje úpravy textu úloh a priložené obrázky sa stratia.',
       series_apply: 'Uložiť úlohy (%{count})',
     },
-    footer: {
-      timezone_message: 'Všetky časy sú uvedené v časovom pásme Europe/Bratislava',
-    },
     seasons: {
       winter: 'Zimný',
       summer: 'Letný',
