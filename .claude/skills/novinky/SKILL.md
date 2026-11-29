@@ -81,8 +81,13 @@ Into `.novinky/<yyyy-mm>/`:
 - `release.md`: `scripts/render.py .novinky/<yyyy-mm> .novinky/<yyyy-mm>/images.json > …/release.md`.
   It drops the review notes and the `# ` title, expands `{fe#903 be#657}` into PR links and the authors'
   @handles, and turns each `📷` line into a collapsed block.
-- `discord.md`: 5 – 10 highlights for people who won't click further, in two groups (Pre účastníkov,
-  Pre vedúcich), no images, no PR links, ending with the link to the release.
+- `discord.md`: one message (under 2000 characters) for the many who read only Discord. A `##` title
+  with 🌲, one line of intro, then `###` sections with an emoji: 👩‍🎓 Pre účastníkov, ✏️ Opravovanie,
+  🛠️ Admin, ⚙️ Pod kapotou. 3 – 5 bullets each, every one opening with a **bold** lead. User-facing numbers
+  are fine ("za tretinu sekundy namiesto ~2 s"); technical ones (query counts, versions, CI times) stay in
+  the release. No PR links or @handles. Last line: `-# Všetko ostatné aj s obrázkami pred a po: <link>`.
+  Pictures are dragged into the message by hand: 3 – 4 "after" shots; before/after pairs don't read in
+  Discord's gallery.
 
 Format of `draft.md`:
 
