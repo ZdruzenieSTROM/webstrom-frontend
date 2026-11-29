@@ -1,4 +1,4 @@
-import {Stack, Typography} from '@mui/material'
+import {Box, Stack, Typography} from '@mui/material'
 import {useMutation, useQuery, useQueryClient} from '@tanstack/react-query'
 import {useRouter} from 'next/router'
 import {FC, useState} from 'react'
@@ -7,6 +7,7 @@ import {useInterval} from 'usehooks-ts'
 import {apiOptions} from '@/api/api'
 import {Button} from '@/components/Clickable/Button'
 import {Link} from '@/components/Clickable/Link'
+import {getLeafletPublication, MAGAZINE_ORDER} from '@/utils/getLeafletPublication'
 import {useDataFromURL} from '@/utils/useDataFromURL'
 import {useHasPermissions} from '@/utils/useHasPermissions'
 import {useProfile} from '@/utils/useProfile'
@@ -17,6 +18,8 @@ import {Loading} from '../Loading/Loading'
 import {LoginForm} from '../PageLayout/LoginForm/LoginForm'
 import {Discussion} from './Discussion'
 import {DiscussionProblem, Problem} from './Problem'
+import {ProblemsPrintHeader} from './ProblemsPrintHeader'
+import {ProblemsToolbar} from './ProblemsToolbar'
 
 export const Problems: FC = () => {
   const {id, seminar, loading} = useDataFromURL()
@@ -39,6 +42,8 @@ export const Problems: FC = () => {
   const {data: semester} = useQuery(apiOptions.competition.semester.byId(id.semesterId))
   const semesterName = semester?.season_code === 0 ? 'zima' : 'leto'
   const semesterUrl = `${semester?.year}/${semesterName}`
+  // the season magazine, one per semester, holds the problems of all its series
+  const magazine = getLeafletPublication(semester?.publication_set, MAGAZINE_ORDER)
 
   const problems = series?.problems ?? []
   const canSubmit = series?.can_submit ?? false
@@ -95,29 +100,32 @@ export const Problems: FC = () => {
   return (
     <>
       <Stack gap={5}>
-        <Stack direction="row" justifyContent="space-between" flexWrap="wrap">
+        {semester && series && <ProblemsPrintHeader seminar={seminar} semester={semester} series={series} />}
+        <Stack direction="row" justifyContent="space-between" flexWrap="wrap" gap={1} sx={{displayPrint: 'none'}}>
           <Stack direction="row" flexWrap="wrap">
             <Typography variant="body1" display="inline-flex" mr={0.5}>
               Ak si nevieš poradiť s niektorou z úloh, pozri si
             </Typography>
             <InlineLink href={`/${seminar}/ako-riesit-${seminar}`}>pár tipov</InlineLink>.
           </Stack>
-          {isAfterDeadline ? (
-            <Link variant="button2" href={resultsLink}>
-              Poradie
-            </Link>
-          ) : (
-            <Link variant="button2" href={rulesLink}>
-              Pravidlá
-            </Link>
-          )}
+          <ProblemsToolbar
+            rulesOrResults={
+              isAfterDeadline ? {label: 'Poradie', href: resultsLink} : {label: 'Pravidlá', href: rulesLink}
+            }
+            magazineUrl={magazine?.file}
+            canPrint={problems.length > 0}
+          />
         </Stack>
         {(loading.semesterListIsLoading ||
           loading.currentSeriesIsLoading ||
           seriesIsLoading ||
-          permissionsIsLoading) && <Loading />}
+          permissionsIsLoading) && (
+          <Box sx={{displayPrint: 'none'}}>
+            <Loading />
+          </Box>
+        )}
         {hasPermissions && (
-          <Stack alignSelf="end">
+          <Stack alignSelf="end" sx={{displayPrint: 'none'}}>
             <Link href={`/${seminar}/admin/opravovanie/${semesterUrl}`} variant="button2">
               Admin: Opravovanie
             </Link>

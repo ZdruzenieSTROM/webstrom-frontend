@@ -64,7 +64,9 @@ export const TopGrid: FC<TopGridProps> = ({title, subtitle, bannerMessages}) => 
   }, [pathname])
 
   return (
-    <Stack sx={{position: 'sticky', top: 0, width: '100%', backgroundColor: colors.white, zIndex: 3}}>
+    <Stack
+      sx={{position: 'sticky', top: 0, width: '100%', backgroundColor: colors.white, zIndex: 3, displayPrint: 'none'}}
+    >
       <Grid container spacing={1} p={3}>
         {/* first row */}
         <Grid size={{xs: 0, md: 3}} sx={{display: {xs: 'none', md: 'block'}}}>
