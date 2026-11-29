@@ -4,8 +4,10 @@
 // Punctuation right after a display formula moves inside it, otherwise it would be left alone on the next line.
 // Function replacers on purpose: in a replacement string `$$` means one literal `$`.
 // Only paired delimiters are replaced, so a lone `\]` in ordinary text stays as written.
-// SHORTCUT: a display formula inside a list item or blockquote ends that list/quote, because the new lines carry no
-// indentation or `>`; nothing on prod does that, carry the line's prefix over if a text ever needs it.
+// SHORTCUT: plain text replacement, blind to Markdown structure. A display formula inside a list item or blockquote
+// ends that list/quote (the new lines carry no indentation or `>`), and delimiters inside code spans and fenced code
+// blocks are rewritten too, so a text showing how to write math would render a formula instead. Nothing on prod does
+// either; skip code and carry the line's prefix over once a text needs it.
 export const normalizeMath = (value: string) =>
   value
     .replaceAll(
