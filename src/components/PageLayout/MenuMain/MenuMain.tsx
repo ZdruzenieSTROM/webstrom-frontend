@@ -21,6 +21,7 @@ export const MenuMain: FC = () => {
 
   const [isVisible, setIsVisible] = useState(false)
   const toggleMenu = () => setIsVisible((currentIsVisible) => !currentIsVisible)
+  const closeMenu = () => setIsVisible(false)
 
   const fullWidthMenu = useMediaQuery<Theme>((theme) => theme.breakpoints.down('md'))
   useEffect(() => {
@@ -78,9 +79,14 @@ export const MenuMain: FC = () => {
       )}
       <Drawer
         open={isVisible}
-        onClose={toggleMenu}
-        // sits on the same layer as other content, allows us to scroll while the drawer is open
-        variant="persistent"
+        // Escape (temporary variant only) - always close, a toggle could reopen the menu
+        onClose={closeMenu}
+        // desktop: persistent, sits on the same layer as other content, the page next to the menu stays scrollable.
+        // mobile: the menu covers the whole screen, so temporary (MUI Modal) locks the page scroll underneath,
+        // otherwise scrolling the menu scrolls the page (and on Android hides the URL bar and shows the page below)
+        variant={fullWidthMenu ? 'temporary' : 'persistent'}
+        // temporary has elevation 16 by default, keep the flat look of persistent
+        elevation={0}
         anchor="top"
         hideBackdrop
         sx={{
@@ -94,6 +100,8 @@ export const MenuMain: FC = () => {
             right: 'unset',
             bottom: 0,
             width: {xs: '100%', md: '25%'},
+            // a long menu (with admin items) scrolls inside the drawer, not the page
+            overscrollBehavior: 'contain',
           },
         }}
       >
