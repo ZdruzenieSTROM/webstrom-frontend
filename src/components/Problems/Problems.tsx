@@ -22,7 +22,7 @@ import {ProblemsPrintHeader} from './ProblemsPrintHeader'
 import {ProblemsToolbar} from './ProblemsToolbar'
 
 export const Problems: FC = () => {
-  const {id, seminar, loading} = useDataFromURL()
+  const {id, seminar, loading, semesterList} = useDataFromURL()
 
   const router = useRouter()
 
@@ -39,9 +39,12 @@ export const Problems: FC = () => {
 
   const {data: series, isLoading: seriesIsLoading} = useQuery(apiOptions.competition.series.byId(id.seriesId))
 
+  // SSR-prefetched, so the print header does not wait for the client-only semester query below
+  const semesterListEntry = semesterList.find(({id: semesterId}) => semesterId === id.semesterId)
+  const semesterName = semesterListEntry?.season_code === 0 ? 'zima' : 'leto'
+  const semesterUrl = `${semesterListEntry?.year}/${semesterName}`
+  // only for the magazine link, semesterList has no publications
   const {data: semester} = useQuery(apiOptions.competition.semester.byId(id.semesterId))
-  const semesterName = semester?.season_code === 0 ? 'zima' : 'leto'
-  const semesterUrl = `${semester?.year}/${semesterName}`
   // the season magazine, one per semester, holds the problems of all its series
   const magazine = getLeafletPublication(semester?.publication_set, MAGAZINE_ORDER)
 
@@ -100,7 +103,9 @@ export const Problems: FC = () => {
   return (
     <>
       <Stack gap={5}>
-        {semester && series && <ProblemsPrintHeader seminar={seminar} semester={semester} series={series} />}
+        {semesterListEntry && series && (
+          <ProblemsPrintHeader seminar={seminar} semester={semesterListEntry} series={series} />
+        )}
         <Stack direction="row" justifyContent="space-between" flexWrap="wrap" gap={1} sx={{displayPrint: 'none'}}>
           <Stack direction="row" flexWrap="wrap">
             <Typography variant="body1" display="inline-flex" mr={0.5}>
