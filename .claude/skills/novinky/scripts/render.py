@@ -3,9 +3,10 @@
 
 usage: render.py <dir> <images.json>
   <dir>          the run's folder (.novinky/<yyyy-mm>), with draft.md and img/
-  <images.json>  {"<file in img/>": "<hosted URL>"}: a PR's own user-attachments URL when the picture
-                 came from a PR, otherwise the URL the uploading-attachments skill returned. A release's
-                 own asset URLs don't render while it is a draft, so they can't be checked before publishing.
+  <images.json>  {"<name>": "<hosted URL>"}: a PR's own user-attachments URL when the picture came from a
+                 PR, otherwise the URL `gh pr edit|comment --attach` returned (AGENTS.md § Screenshots in
+                 PRs). A release's own asset URLs don't render while it is a draft, so they can't be checked
+                 before publishing.
 
 A bullet ends with the PRs behind it, e.g. `{fe#903 fe#919 be#657}`. It becomes links to them and
 the @handles of their authors, read from prs.json in the same folder.

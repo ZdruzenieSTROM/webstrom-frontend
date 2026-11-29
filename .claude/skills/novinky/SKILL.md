@@ -137,17 +137,19 @@ the place to check the rendering:
 
 ```bash
 gh release create novinky-<yyyy-mm> -R ZdruzenieSTROM/webstrom-frontend --draft \
-  --target <full master SHA> --title "Novinky — <mesiac rok>" --notes-file .novinky/<yyyy-mm>/release.md
+  --target <full FE prod SHA> --title "Novinky — <mesiac rok>" --notes-file .novinky/<yyyy-mm>/release.md
 ```
 
-`--target` needs the full SHA. Update the body with
+The tags mark the **prod** commits (the `headSha` of the last successful `deploy-prod.yml` run), not
+`master`: PRs under Čoskoro are past the tag, so the next run gathers them again and moves them into their
+section. `--target` needs the full SHA. Update the body with
 `gh api -X PATCH repos/ZdruzenieSTROM/webstrom-frontend/releases/<id> -F body=@…/release.md`.
 The draft's page needs a GitHub login. Open every `<details>` and check that every image's `naturalWidth`
 is > 0 in a browser that is signed in to GitHub.
 
 Publishing (`gh release edit <tag> --draft=false`) notifies everyone watching the repo's releases; deleting
 the release afterwards doesn't take that back. On the publish, also tag the backend
-(`novinky-<yyyy-mm>` on the commit the notes ended at) so the next run starts there. A published release
+(`novinky-<yyyy-mm>` on the BE prod SHA) so the next run starts there. A published release
 stays editable (`gh release edit`), and the repo has immutable releases off. The @handles in the notes
 notify those people on publish too. Posting `discord.md` is the reader's choice, by hand.
 
@@ -156,8 +158,11 @@ notify those people on publish too. Posting `discord.md` is the reader's choice,
 Something still lands after the notes went out, typically a release shortly after a hackathon (PROCHA).
 Then the same release grows rather than a new one appearing.
 
-1. **Gather** with the defaults: the `novinky-*` tags still mark where the sent notes ended, so the range is
-   exactly what is new. Judge only those PRs.
+1. **Gather into the same folder** with the defaults. The `novinky-*` tags still mark the prod commits the
+   sent notes covered, so the range is what is new plus what was under Čoskoro. `gather.sh` adds them to
+   the existing `prs.json` instead of replacing it (render.py needs the old PRs too) and checks the
+   remaining off-prod ones against prod again. Judge only the PRs it printed; move Čoskoro bullets whose PRs
+   are on prod now into their sections.
 2. **Merge them into the same `draft.md`**, into their sections and subheaders, as if they had always been
    there. Add `_Doplnené <d. m. yyyy>_` under the title. A change to something already listed edits that
    bullet rather than adding a second one.
@@ -168,7 +173,7 @@ Then the same release grows rather than a new one appearing.
 4. **Update the release** on an explicit yes: `gh release edit novinky-<yyyy-mm> -R
    ZdruzenieSTROM/webstrom-frontend --notes-file …/release.md`. Unverified whether an edit notifies watchers the way publishing does;
    note what happens on the first update.
-5. **Move both tags** to the commits the notes now end at, so the next run starts after them. Update the
+5. **Move both tags** to the current prod SHAs, so the next run starts after them. Update the
    ref in place:
 
    ```bash

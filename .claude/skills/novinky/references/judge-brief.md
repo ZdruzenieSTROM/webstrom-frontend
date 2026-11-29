@@ -23,7 +23,7 @@ Write a JSON array to `<dir>/judged-<part>.json`, one object per PR:
 
 ```json
 {"repo": "", "number": 0, "title": "", "onProd": true,
- "section": "Pre účastníkov|Opravovanie|Admin|Technické|drop", "area": "<subheader per areas.md, or null>",
+ "section": "Pre účastníkov|Opravovanie|Admin|Pripravujeme|Technické|drop", "area": "<subheader per areas.md, or null>",
  "impact": "<one Slovak sentence, tykanie, no jargon; a few words for Technické>",
  "pairsWith": ["webstrom-backend#657"],
  "screenshot": {"reuse": "<body image URL of the final state, or null>",

@@ -4,16 +4,20 @@
 #
 # usage: gather.sh <out-dir> [fe-since-ref] [be-since-ref]
 #   since refs default to the latest `novinky-*` tag in each repo; the first run has none, so pass them.
-# writes <out-dir>/prs.json (array, one object per PR) and prints a one-line-per-PR overview.
+# writes <out-dir>/prs.json (array, one object per PR) and prints a one-line overview of each gathered PR.
+# An existing prs.json is kept and extended (the update flow, SKILL.md section 6), and its PRs not on prod
+# yet are checked against prod again.
 set -euo pipefail
 
 OUT=${1:?usage: gather.sh <out-dir> [fe-since-ref] [be-since-ref]}
+command -v jq >/dev/null || { echo "gather.sh needs jq" >&2; exit 1; }
 
 # The run makes a few hundred API calls; GitHub answers some with a 502/504 or a reset connection.
+# On an HTTP error gh prints the response body to stdout, so only a successful attempt's output is passed on.
 gh() {
-  local i
+  local i out
   for i in 1 2 3 4; do
-    command gh "$@" && return 0
+    out=$(command gh "$@") && { printf '%s\n' "$out"; return 0; }
     sleep $((i * 5))
   done
   return 1
@@ -29,15 +33,16 @@ prod_sha() {
 }
 
 # Commits are read through the API, not a local checkout, so the script works from any worktree and for
-# the backend without a fetch. compare returns at most 250 commits, which covers a hackathon.
+# the backend without a fetch. Without --paginate, compare silently stops at 250 commits.
 first_parent_prs() { # repo base head -> "sha<TAB>pr" for each squash-merged PR commit
-  gh api "repos/$ORG/$1/compare/$2...$3" --jq '.commits[] | [.sha, (.commit.message | split("\n")[0])] | @tsv' |
+  gh api --paginate "repos/$ORG/$1/compare/$2...$3?per_page=100" --jq '.commits[] | [.sha, (.commit.message | split("\n")[0])] | @tsv' |
     sed -nE 's/^([0-9a-f]+)\t.*\(#([0-9]+)\)$/\1\t\2/p'
 }
 
 on_prod() { # repo sha prodsha -> true if sha is an ancestor of (or equal to) prodsha
   local s
-  s=$(gh api "repos/$ORG/$1/compare/$2...$3" --jq .status)
+  # Inside $(...) errexit doesn't apply, so a failed call would otherwise read as "not on prod".
+  s=$(gh api "repos/$ORG/$1/compare/$2...$3" --jq .status) || return 1
   [[ $s == ahead || $s == identical ]] && echo true || echo false
 }
 
@@ -75,7 +80,25 @@ jq -c '.[]' "$OUT/prs.raw.json" | while read -r p; do
       --jq '{number, title, body, comments: [.comments[] | "\(.author.login): \(.body)"]}')" '. + [$i]' <<<"$issues")
   done
   jq --argjson i "$issues" '.issues = $i' <<<"$p"
-done | jq -s . > "$OUT/prs.json"
+done | jq -s . > "$OUT/prs.new.json"
 rm "$OUT/prs.raw.json"
 
-jq -r '.[] | "\(if .onProd then "PROD  " else "master" end) \(.repo | sub("webstrom-"; "") | .[0:2]) #\(.number) img=\(.images | length) issues=\([.issues[].number] | join(",")) \(.title)"' "$OUT/prs.json"
+if [[ -f $OUT/prs.json ]]; then
+  # PRs gathered now replace their old entries; old entries still off prod get a fresh prod check.
+  # Plain variables, not an associative array: macOS ships bash 3.2.
+  fe_prod=$(prod_sha webstrom-frontend)
+  be_prod=$(prod_sha webstrom-backend)
+  jq -s '(.[1] | map({key: "\(.repo)#\(.number)", value: .}) | from_entries) as $new
+    | [.[0][] | select("\(.repo)#\(.number)" | in($new) | not)] + .[1]' "$OUT/prs.json" "$OUT/prs.new.json" > "$OUT/prs.merged.json"
+  jq -c '.[] | select(.onProd | not) | [.repo, .number, .sha] | @tsv' -r "$OUT/prs.merged.json" | while IFS=$'\t' read -r repo n sha; do
+    printf '%s\t%s\t%s\n' "$repo" "$n" "$(on_prod "$repo" "$sha" "$([[ $repo == webstrom-frontend ]] && echo "$fe_prod" || echo "$be_prod")")"
+  done | jq -R -s 'split("\n") | map(select(. != "") | split("\t") | {key: "\(.[0])#\(.[1])", value: (.[2] == "true")}) | from_entries' > "$OUT/prs.recheck.json"
+  jq --slurpfile r "$OUT/prs.recheck.json" 'map(. as $p | ($r[0]["\($p.repo)#\($p.number)"]) as $v | if $v == null then . else .onProd = $v end)' \
+    "$OUT/prs.merged.json" > "$OUT/prs.json"
+  rm "$OUT/prs.merged.json" "$OUT/prs.recheck.json"
+else
+  cp "$OUT/prs.new.json" "$OUT/prs.json"
+fi
+
+jq -r '.[] | "\(if .onProd then "PROD  " else "master" end) \(.repo | sub("webstrom-"; "") | .[0:2]) #\(.number) img=\(.images | length) issues=\([.issues[].number] | join(",")) \(.title)"' "$OUT/prs.new.json"
+rm "$OUT/prs.new.json"
