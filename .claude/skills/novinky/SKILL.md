@@ -55,7 +55,12 @@ Keep each in `.novinky/<yyyy-mm>/img/<repo>-<pr>.png`.
   `"/Applications/Google Chrome.app/Contents/MacOS/Google Chrome" --headless=new --hide-scrollbars --window-size=1280,900 --virtual-time-budget=8000 --user-data-dir="$(mktemp -d)" --screenshot="$PWD/img/<name>.png" <url>`.
   Logged-in views: the browser pane, which usually holds a staff session on prod and test. Each
   `computer` screenshot is also written to disk; its result names the file (`[Image: source: …jpg]`).
-  Take it at `scale: 1` and copy that file into `img/`.
+  Take it at `scale: 1` and copy that file into `img/`. The pane renders nothing while it is hidden;
+  show it first. Native browser dialogs (`alert`, `confirm`, e.g. the unsaved-changes warning) never
+  appear in a screenshot, so those bullets stay text-only.
+- Personal data on a prod view: replace names and e-mails in the page's text (`javascript_tool`, a
+  TreeWalker over text nodes) before the shot, never blur afterwards. Uploaded images are public and
+  can't be deleted.
 - Admin names on prod lag `master` while a rename is undeployed; a screenshot taken before the rename
   ships shows the old names.
 
