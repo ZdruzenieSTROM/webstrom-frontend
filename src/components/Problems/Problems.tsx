@@ -8,6 +8,7 @@ import {apiOptions} from '@/api/api'
 import {Button} from '@/components/Clickable/Button'
 import {Link} from '@/components/Clickable/Link'
 import {getLeafletPublication, MAGAZINE_ORDER} from '@/utils/getLeafletPublication'
+import {slovakNbsp} from '@/utils/slovakNbsp'
 import {useDataFromURL} from '@/utils/useDataFromURL'
 import {useHasPermissions} from '@/utils/useHasPermissions'
 import {useProfile} from '@/utils/useProfile'
@@ -107,7 +108,7 @@ export const Problems: FC = () => {
         <Stack direction="row" justifyContent="space-between" flexWrap="wrap" gap={1} sx={{displayPrint: 'none'}}>
           <Stack direction="row" flexWrap="wrap">
             <Typography variant="body1" display="inline-flex" mr={0.5}>
-              Ak si nevieš poradiť s niektorou z úloh, pozri si
+              {slovakNbsp('Ak si nevieš poradiť s niektorou z úloh, pozri si')}
             </Typography>
             <InlineLink href={`/${seminar}/ako-riesit-${seminar}`}>pár tipov</InlineLink>.
           </Stack>
@@ -169,7 +170,7 @@ export const Problems: FC = () => {
       >
         <Stack gap={2}>
           <Typography variant="h3" component="span" textAlign="center">
-            Skontroluj prosím, či údaje o&nbsp;ročníku a škole sú správne.
+            {slovakNbsp('Skontroluj prosím, či údaje o ročníku a škole sú správne.')}
           </Typography>
           <Stack direction={'row'} gap={1}>
             <Typography variant="h3" component="span">

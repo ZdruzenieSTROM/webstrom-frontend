@@ -4,6 +4,7 @@ import {useRouter} from 'next/router'
 import {FC, useEffect, useState} from 'react'
 
 import {apiOptions} from '@/api/api'
+import {slovakNbsp} from '@/utils/slovakNbsp'
 
 import {Button} from '../Clickable/Button'
 import {Dialog} from '../Dialog/Dialog'
@@ -39,8 +40,9 @@ export const VerifyEmail: FC = () => {
       <Stack>
         {isError && (
           <Typography variant="body1">
-            Email už bol verifikovaný, alebo nastal iný problém. Skús sa prihlásiť a v prípade problémov skús overiť
-            email znovu alebo nás kontaktuj.
+            {slovakNbsp(
+              'Email už bol verifikovaný, alebo nastal iný problém. Skús sa prihlásiť a v prípade problémov skús overiť email znovu alebo nás kontaktuj.',
+            )}
           </Typography>
         )}
         {isVerified && <Typography variant="body1">Overenie emailu prebehlo úspešne. Môžeš sa prihlásiť.</Typography>}

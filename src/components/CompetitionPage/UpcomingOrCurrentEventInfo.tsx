@@ -4,6 +4,7 @@ import {FC} from 'react'
 
 import {Event, PublicationTypes} from '@/types/api/competition'
 import {DateFormat, formatDateTimeInterval} from '@/utils/formatDate'
+import {slovakNbsp} from '@/utils/slovakNbsp'
 
 import {Link} from '../Clickable/Link'
 
@@ -37,9 +38,11 @@ export const UpcomingOrCurrentEventInfo: FC<{event: Event; name: string; shortNa
     <Stack gap={1}>
       <Typography variant="body1" fontWeight={800}>
         {shortName === 'súťaž' &&
-          `${year}. ročník súťaže ${name} sa bude konať ${upcomingEventDate} ${location || ''}. `}
+          slovakNbsp(`${year}. ročník súťaže ${name} sa bude konať ${upcomingEventDate} ${location || ''}. `)}
         {shortName === 'tábor' &&
-          `${name} v roku ${school_year?.split('/')[1]} sa bude konať ${upcomingEventDate} ${location || ''}.`}
+          slovakNbsp(
+            `${name} v roku ${school_year?.split('/')[1]} sa bude konať ${upcomingEventDate} ${location || ''}.`,
+          )}
         {shortName === 'seminár' && `Aktuálne prebieha ${year}. ročník seminára ${name}`}
       </Typography>
       <Typography variant="body1" fontWeight={800}>

@@ -3,6 +3,7 @@ import React from 'react'
 
 import StromOfficial from '@/svg/strom/strom-oficial-pointy.svg'
 import {colors} from '@/theme/colors'
+import {slovakNbsp} from '@/utils/slovakNbsp'
 
 import {Link} from '../Clickable/Link'
 
@@ -79,7 +80,7 @@ export const Crossroad: React.FC = () => {
             justifyContent: 'center',
           }}
         >
-          <NavigationLink url="/strom/o-nas" label="O združení" />
+          <NavigationLink url="/strom/o-nas" label={slovakNbsp('O združení')} />
           <NavigationLink url="/strom/50-vyrocie" label="50. výročie" />
           {seminarItems.map((item) => (
             <NavigationLink key={item.label} url={item.url} label={item.label} />
@@ -115,7 +116,7 @@ export const Crossroad: React.FC = () => {
                   {/* Row 1: O združení | empty | empty */}
                   <TableRow>
                     <TableCell>
-                      <NavigationLink url="/strom/o-nas" label="O združení" />
+                      <NavigationLink url="/strom/o-nas" label={slovakNbsp('O združení')} />
                     </TableCell>
                     <TableCell>
                       <NavigationLink url="/strom/50-vyrocie" label="50. výročie" />
