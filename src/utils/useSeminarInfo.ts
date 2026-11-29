@@ -9,13 +9,13 @@ const seminarToId: Record<Seminar, SeminarId> = {
   malynar: 2,
 }
 
-export const seminarIds = Object.values(seminarToId)
-
 export const seminarTitle: Record<Seminar, string> = {
   strom: 'STROM',
   matik: 'Matik',
   malynar: 'Malynár',
 }
+
+export const seminarIds = Object.values(seminarToId)
 
 export const getSeminarInfoFromPathname = (url: string) => {
   const seminar = url.split('/')[1] as Seminar
