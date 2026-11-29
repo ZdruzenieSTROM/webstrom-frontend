@@ -98,7 +98,8 @@ Into `.release-notes/<yyyy-mm-dd>/`:
   @handles, and turns each `📷` line into a collapsed block. A picture with no hosted URL yet renders as
   `MISSING:<name>` and is listed on stderr, so the notes can be reviewed before uploading; a release body
   must not contain `MISSING:`.
-- `discord.md`: one message (under 2000 characters) for the many who read only Discord. A `##` title
+- `discord.md`: one message (under 2000 characters, counted with the final release link, which alone is
+  ~90) for the many who read only Discord. A `##` title
   with 🌲, one line of intro with the count of PRs and of people behind them (from `prs.json`, bots like
   Dependabot left out: `jq '[.[] | select(.author | startswith("app/") | not)] | length, ([.[].author] |
   unique | length)'`), then `###` sections with an emoji: 👩‍🎓 Pre účastníkov, ✏️ Opravovanie,
