@@ -139,3 +139,15 @@ not only over hand-picked examples: real values carry the cases nobody thinks of
 - Show in the PR how the change was tested: before/after screenshots for UI changes, and what you ran or
   clicked through (commands, URLs, which backend) for the rest.
 - `master` needs a green `branch-test` and one approving review.
+
+## Screenshots in PRs
+
+- Attach images and videos through GitHub's own upload: drag-and-drop in the web editor, or
+  `gh pr create|edit|comment --attach <file>` (gh ≥ 2.99) from a terminal or an agent. With `--body-file`,
+  a local path in the body (`![after: menu open](./after.png)`) is replaced by the uploaded URL and keeps
+  its alt text; attached files the body doesn't reference are appended.
+- Don't commit screenshots, neither into the PR nor to a side branch: every clone fetches them, and the
+  images break when the branch is deleted.
+- Uploads are public, because the repo is, and cannot be deleted. Use test data, and nothing only admins
+  see about real people (emails, addresses, phone numbers, unpublished points); crop or blur it out, and
+  look at the file before uploading.
