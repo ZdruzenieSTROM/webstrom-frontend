@@ -1,9 +1,9 @@
-import {Stack, Typography} from '@mui/material'
+import {Stack, TextField, Typography} from '@mui/material'
 import {useMutation, useQuery, useQueryClient} from '@tanstack/react-query'
-import {FC, useState} from 'react'
+import {ChangeEvent, FC, useState} from 'react'
 
 import {apiOptions} from '@/api/api'
-import {CommentState} from '@/types/api/competition'
+import {Comment, CommentState} from '@/types/api/competition'
 import {AuthContainer} from '@/utils/AuthContainer'
 import {formatDateTime} from '@/utils/formatDate'
 import {useHasPermissions} from '@/utils/useHasPermissions'
@@ -11,7 +11,15 @@ import {useProfile} from '@/utils/useProfile'
 
 import {Button} from '../Clickable/Button'
 import {Dialog} from '../Dialog/Dialog'
+import {formItemStyle} from '../FormItems/styles'
 import {Loading} from '../Loading/Loading'
+
+const CommentTextField: FC<{
+  value: string
+  onChange: (e: ChangeEvent<HTMLTextAreaElement>) => void
+}> = ({value, onChange}) => (
+  <TextField multiline minRows={2} fullWidth focused={false} value={value} onChange={onChange} sx={formItemStyle} />
+)
 
 interface DiscussionProps {
   problemId?: number
@@ -60,12 +68,20 @@ export const Discussion: FC<DiscussionProps> = ({problemId, invalidateSeriesQuer
     },
   })
 
+  const openHiddenResponse = (comment: Comment) => {
+    sethiddenResponseDialogId(comment.id)
+    setHiddenResponseText(comment.hidden_response ?? '')
+  }
+  const closeHiddenResponse = () => {
+    sethiddenResponseDialogId(undefined)
+    setHiddenResponseText('')
+  }
+
   const {mutate: hideComment, isPending: isHideCommentPending} = useMutation({
     ...apiOptions.competition.comment.hide(),
     onSuccess: () => {
       invalidateCommentsAndCount()
-      sethiddenResponseDialogId(undefined)
-      setHiddenResponseText('')
+      closeHiddenResponse()
     },
   })
 
@@ -76,10 +92,10 @@ export const Discussion: FC<DiscussionProps> = ({problemId, invalidateSeriesQuer
     },
   })
 
-  const handleCommentChange = (e: React.FormEvent<HTMLTextAreaElement>) => {
+  const handleCommentChange = (e: ChangeEvent<HTMLTextAreaElement>) => {
     setCommentText(e.currentTarget.value)
   }
-  const handleHiddenResponseChange = (e: React.FormEvent<HTMLTextAreaElement>) => {
+  const handleHiddenResponseChange = (e: ChangeEvent<HTMLTextAreaElement>) => {
     setHiddenResponseText(e.currentTarget.value)
   }
 
@@ -170,18 +186,26 @@ export const Discussion: FC<DiscussionProps> = ({problemId, invalidateSeriesQuer
                   )}
                   {hiddenResponseDialogId === comment.id ? (
                     <Stack mt={1} mb={4} gap={1}>
-                      <textarea
-                        style={{width: '100%', height: '60px', border: '3px solid black'}}
-                        value={hiddenResponseText}
-                        onChange={handleHiddenResponseChange}
-                      />
-                      <Stack alignSelf="end">
+                      <CommentTextField value={hiddenResponseText} onChange={handleHiddenResponseChange} />
+                      <Stack gap={1} alignSelf="end" direction="row">
                         <Button
-                          onClick={() => hideComment({commentId: comment.id, hiddenResponse: hiddenResponseText})}
+                          onClick={() =>
+                            hideComment({
+                              commentId: comment.id,
+                              hiddenResponse: hiddenResponseText,
+                            })
+                          }
                           variant="button3"
-                          disabled={!hiddenResponseText || isHideCommentPending}
+                          disabled={
+                            !hiddenResponseText ||
+                            hiddenResponseText === comment.hidden_response ||
+                            isHideCommentPending
+                          }
                         >
-                          Odpovedať na príspevok
+                          {comment.state === CommentState.Hidden ? 'Uložiť odpoveď' : 'Odpovedať na príspevok'}
+                        </Button>
+                        <Button onClick={closeHiddenResponse} variant="button3">
+                          Zrušiť
                         </Button>
                       </Stack>
                     </Stack>
@@ -197,9 +221,9 @@ export const Discussion: FC<DiscussionProps> = ({problemId, invalidateSeriesQuer
                           Zverejniť
                         </Button>
                       )}
-                      {comment.state !== CommentState.Hidden && hasPermissions && (
-                        <Button onClick={() => sethiddenResponseDialogId(comment.id)} variant="button3">
-                          Skryť
+                      {hasPermissions && (
+                        <Button onClick={() => openHiddenResponse(comment)} variant="button3">
+                          {comment.state === CommentState.Hidden ? 'Upraviť odpoveď' : 'Skryť'}
                         </Button>
                       )}
                       {/* veduci moze zmazat svoj komentar v hocijakom stave, ucastnik moze zmazat svoj nepublishnuty komentar */}
@@ -218,11 +242,7 @@ export const Discussion: FC<DiscussionProps> = ({problemId, invalidateSeriesQuer
         <Stack gap={1}>
           {isAuthed ? (
             <>
-              <textarea
-                style={{width: '100%', height: '60px', border: '3px solid black'}}
-                value={commentText}
-                onChange={handleCommentChange}
-              />
+              <CommentTextField value={commentText} onChange={handleCommentChange} />
               <Stack alignSelf="end">
                 <Button
                   variant="button2"
