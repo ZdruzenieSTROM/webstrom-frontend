@@ -7,6 +7,7 @@ import remarkGfm from 'remark-gfm'
 import remarkMath from 'remark-math'
 
 import {normalizeMath} from '@/utils/normalizeMath'
+import {remarkSlovakNbsp} from '@/utils/slovakNbsp'
 
 import {Header, MarkdownLink, Ol, Paragraph, Ul} from './PostMarkdownTexts'
 
@@ -17,7 +18,7 @@ type PostMarkdownProps = {
 export const PostMarkdown: FC<PostMarkdownProps> = ({content}) => {
   return (
     <ReactMarkdown
-      remarkPlugins={[remarkGfm, remarkMath]}
+      remarkPlugins={[remarkGfm, remarkMath, remarkSlovakNbsp]}
       rehypePlugins={[rehypeKatex]}
       components={{
         a: MarkdownLink,
