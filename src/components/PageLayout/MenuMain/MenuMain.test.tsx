@@ -66,6 +66,15 @@ describe('MenuMain', () => {
     await waitFor(() => expect(document.body.style.overflow).not.toBe('hidden'))
   })
 
+  it('keeps the closed mobile menu links in the DOM', async () => {
+    vi.mocked(apiAxios.get).mockResolvedValue({data: [{id: 1, caption: 'Archív', url: '/archiv/'}]})
+    renderMenu(375)
+
+    const link = await screen.findByText('Archív')
+    expect(link.closest('a')).toHaveAttribute('href', '/strom/archiv')
+    expect(document.body.style.overflow).not.toBe('hidden')
+  })
+
   it('keeps the page scrollable next to the desktop menu', () => {
     renderMenu(1400)
 

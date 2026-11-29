@@ -85,6 +85,9 @@ export const MenuMain: FC = () => {
         // mobile: the menu covers the whole screen, so temporary (MUI Modal) locks the page scroll underneath,
         // otherwise scrolling the menu scrolls the page (and on Android hides the URL bar and shows the page below)
         variant={fullWidthMenu ? 'temporary' : 'persistent'}
+        // keep the closed temporary menu in the DOM like the persistent one (links stay in the page,
+        // faster opening on mobile, as in MUI's responsive drawer demo); the scroll lock still applies only while open
+        slotProps={{root: {keepMounted: true}}}
         // temporary has elevation 16 by default, keep the flat look of persistent
         elevation={0}
         anchor="top"
