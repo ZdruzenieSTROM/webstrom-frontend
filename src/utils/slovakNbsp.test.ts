@@ -44,6 +44,8 @@ describe(slovakNbsp, () => {
     ['3 h)', '3~h)'],
     ['5 min', '5~min'],
     ['Úloha 3 s pomocou', 'Úloha 3 s~pomocou'],
+    ['10 s 5', '10~s~5'],
+    ['trvá 10 s (asi)', 'trvá 10~s~(asi)'],
   ])('should glue the number and unit in %j', (input, expected) => {
     expect(slovakNbsp(input)).toBe(n(expected))
   })

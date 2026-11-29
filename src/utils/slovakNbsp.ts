@@ -8,9 +8,10 @@ export const NBSP = '\u00A0'
 const oneLetterWord = /(?<![\p{L}\p{N}\p{M}_.'’-])([ksvzouaiKSVZOUAI])[ \t\r\n]+/gu
 
 // number + unit: 12 %, 20 °C, 5 km, 10 s. The ambiguous one-letter units only before the end, punctuation
-// or a non-letter, so "Úloha 3 s pomocou" stays breakable after the number
+// or a non-letter, so "Úloha 3 s pomocou" stays breakable after the number. The one-letter-word rule runs first
+// and may already have glued "s" to what follows, so the space after the unit can be an NBSP (`\s` covers it)
 const numberUnit =
-  /(?<=\d)[ \t\r\n]+(?=[%‰°€]|(?:km|cm|mm|ml|min|kg)(?![\p{L}\p{N}])|[mglsh](?=$|[.,;:!?)\]]|[ \t\r\n]+[^\p{L}]))/gu
+  /(?<=\d)[ \t\r\n]+(?=[%‰°€]|(?:km|cm|mm|ml|min|kg)(?![\p{L}\p{N}])|[mglsh](?=$|[.,;:!?)\]]|\s+[^\p{L}\s]))/gu
 
 // dates: 15. 11., then the year of 15. 11. 2026 (day and month are glued by then)
 const dayMonth = /(?<!\p{N})(\d{1,2}\.)[ \t\r\n]+(?=\d{1,2}\.)/gu
