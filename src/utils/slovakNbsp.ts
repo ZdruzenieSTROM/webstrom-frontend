@@ -4,8 +4,8 @@ export const NBSP = '\u00A0'
 
 // whitespace a line may break at is [ \t\r\n]+ (soft line breaks of Markdown too), a run of it becomes one NBSP
 
-// one-letter words k s v z o u a i (both cases) stick to the next word; not inside words, initials or "x-a"
-const oneLetterWord = /(?<![\p{L}\p{N}\p{M}_.'’-])([ksvzouaiKSVZOUAI])[ \t\r\n]+/gu
+// one-letter words k s v z o u a i (both cases) stick to the next word; not inside words, initials, "x-a", "-l/a"
+const oneLetterWord = /(?<![\p{L}\p{N}\p{M}_.'’/-])([ksvzouaiKSVZOUAI])[ \t\r\n]+/gu
 
 // number + unit: 12 %, 20 °C, 5 km, 10 s. The ambiguous one-letter units only before the end, punctuation
 // or a non-letter, so "Úloha 3 s pomocou" stays breakable after the number. The one-letter-word rule runs first

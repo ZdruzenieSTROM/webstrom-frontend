@@ -27,9 +27,12 @@ describe(slovakNbsp, () => {
     expect(slovakNbsp(input)).toBe(n(expected))
   })
 
-  it.each(['dom', 'Ivan a', 'J. V. Novák', 'pes s.', 'x-a b', 'žav dome'])('should leave %j unchanged', (input) => {
-    expect(slovakNbsp(input)).toBe(input)
-  })
+  it.each(['dom', 'Ivan a', 'J. V. Novák', 'pes s.', 'x-a b', 'nepoužil/a umelú', 'žav dome'])(
+    'should leave %j unchanged',
+    (input) => {
+      expect(slovakNbsp(input)).toBe(input)
+    },
+  )
 
   it.each([
     ['12 %', '12~%'],
