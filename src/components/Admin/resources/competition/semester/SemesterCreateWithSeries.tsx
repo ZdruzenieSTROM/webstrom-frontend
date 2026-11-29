@@ -403,6 +403,7 @@ const SeriesRow: FC<{
         source={deadlineSource}
         label="resources.competition/series.fields.deadline"
         defaultTime={defaultTime}
+        helperText="content.helpers.timezone"
         validate={required()}
         disabled={createdId !== null}
       />
