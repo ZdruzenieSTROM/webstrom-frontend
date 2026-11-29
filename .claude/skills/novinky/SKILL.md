@@ -16,9 +16,12 @@ vedúci and participants, not developers: what they can now do, where, with a pi
 .claude/skills/novinky/scripts/gather.sh .novinky/<yyyy-mm> [fe-since] [be-since]
 ```
 
-The range starts at the latest `novinky-*` tag in each repo (the previous notes); the first run passes the
-start refs by hand. It ends at `master`; each PR is marked `PROD` or `master` by whether the last
-successful `deploy-prod.yml` run contains it. `.novinky/` is gitignored.
+The range starts at the latest `novinky-*` tag in each repo (the prod commits the previous notes covered).
+With no tag yet, pass the start refs: by default the `headSha` of the last successful prod deploy before the
+period the notes cover, per repo
+(`gh run list -R ZdruzenieSTROM/<repo> --workflow deploy-prod.yml --status success -L 30 --json headSha,createdAt`),
+and tell the person which deploys you picked. The range ends at `master`; each PR is marked `PROD` or
+`master` by whether the last successful `deploy-prod.yml` run contains it. `.novinky/` is gitignored.
 
 ## 2. Judge every PR — none skipped, FE and BE alike
 
@@ -27,7 +30,11 @@ don't say what a user sees, the diff (`gh pr diff <n> -R ZdruzenieSTROM/<repo>`)
 
 - **impact** — one Slovak sentence of what changes for the reader, concrete: not "datetimes with seconds
   precision" but "deadline sa dá nastaviť na 23:59:59, nie len na 23:59:00". Use the numbers the PR
-  measured. If you can't tell what a user sees, say so — don't guess.
+  measured. Where it measured only a "before", timing a few public read-only requests on prod is fine;
+  say in the review notes that the number is your own. If you can't tell what a user sees, say so — don't
+  guess.
+- **several effects** — a PR that changes things for two audiences (a LaTeX import for vedúci that also
+  fixes formulas participants see) gets one bullet in each place.
 - **section and area** — `references/areas.md`.
 - **pairing** — a BE PR that exists for a FE feature folds into that FE bullet (link both). A feature whose
   FE or BE half is not on prod goes to Čoskoro, even if the other half is.
@@ -36,6 +43,9 @@ don't say what a user sees, the diff (`gh pr diff <n> -R ZdruzenieSTROM/<repo>`)
 - **drop** — pure internal work (refactors, CI, agent docs) that no one outside the repo notices goes into
   Technické as at most a few words, or is dropped; list dropped PRs in the review notes so nothing
   disappears silently.
+- **within the range** — a bug introduced and fixed inside the range never reached the reader as a change:
+  drop the fix and describe the feature as it ends up. A version bump overtaken by a later one, or a PR
+  superseded by another, folds into the later one.
 
 With many PRs, split `prs.json` into FE-on-prod, FE-master-only and BE parts and give each to a
 parallel subagent with `references/judge-brief.md`; each writes `judged-<part>.json`. Merge them
@@ -44,7 +54,8 @@ the review notes, not into the text.
 
 ## 3. Screenshots
 
-Keep each in `.novinky/<yyyy-mm>/img/<repo>-<pr>.png`.
+Own captures go to `.novinky/<yyyy-mm>/img/`; their names are the keys in `images.json` and in the `📷`
+lines (`fe-946.png`, `fe-940-before`). Pictures reused from a PR need no file.
 
 - Reused from a PR: its `user-attachments` URL goes straight into `images.json`; a local copy is only
   needed to look at it.
@@ -63,7 +74,10 @@ Keep each in `.novinky/<yyyy-mm>/img/<repo>-<pr>.png`.
   TreeWalker over text nodes) before the shot, never blur afterwards. Uploaded images are public and
   can't be deleted.
 - Admin names on prod lag `master` while a rename is undeployed; a screenshot taken before the rename
-  ships shows the old names.
+  ships shows the old names. A PR's own screenshot can be outdated the same way by a later PR in the range:
+  retake it.
+- No staff session in the pane, or not allowed to use it: list the admin pictures as missing in the review
+  notes and ask the person; don't log in yourself.
 
 ## 4. Write
 
@@ -76,18 +90,23 @@ Into `.novinky/<yyyy-mm>/`:
   was dropped or folded, which bullets have no picture and why.
 - `images.json`: `{"<name>": "<hosted URL>"}`. A picture from a PR keeps that PR's `user-attachments`
   URL. Own captures are uploaded the way `AGENTS.md` § Screenshots in PRs says (`gh pr edit|comment
-  --attach`, gh ≥ 2.99): onto the run's own PR when there is one, otherwise ask where to attach them,
-  since an upload needs a PR and is public and permanent. Check every image for personal data first.
+  --attach`, gh ≥ 2.99) as a comment on the PR whose change the picture shows (`gh pr comment <n>
+  --attach`), where it also documents that change. Uploads are public and permanent: check every image for
+  personal data first, and upload only after the person agreed to the picture.
 - `release.md`: `scripts/render.py .novinky/<yyyy-mm> .novinky/<yyyy-mm>/images.json > …/release.md`.
   It drops the review notes and the `# ` title, expands `{fe#903 be#657}` into PR links and the authors'
-  @handles, and turns each `📷` line into a collapsed block.
+  @handles, and turns each `📷` line into a collapsed block. A picture with no hosted URL yet renders as
+  `MISSING:<name>` and is listed on stderr, so the notes can be reviewed before uploading; a release body
+  must not contain `MISSING:`.
 - `discord.md`: one message (under 2000 characters) for the many who read only Discord. A `##` title
   with 🌲, one line of intro, then `###` sections with an emoji: 👩‍🎓 Pre účastníkov, ✏️ Opravovanie,
   🛠️ Admin, ⚙️ Pod kapotou. 3 – 5 bullets each, every one opening with a **bold** lead. User-facing numbers
   are fine ("za tretinu sekundy namiesto ~2 s"); technical ones (query counts, versions, CI times) stay in
   the release. No PR links or @handles. Last line: `-# Všetko ostatné aj s obrázkami pred a po: <link>`.
-  Pictures are dragged into the message by hand: 3 – 4 "after" shots; before/after pairs don't read in
-  Discord's gallery.
+  Pictures are dragged into the message by hand: suggest 3 – 4 "after" shots of the changes most people
+  will meet (participants first); before/after pairs don't read in Discord's gallery. The release link is
+  `https://github.com/ZdruzenieSTROM/webstrom-frontend/releases/tag/novinky-<yyyy-mm>`, which works only
+  once the release is published.
 
 Format of `draft.md`:
 
@@ -125,15 +144,20 @@ Format of `draft.md`:
 - `####` subheaders are the page or part of the site the change lives on (`references/areas.md`).
 - Every bullet ends with its PRs in `{…}`; a change made of a FE and a BE PR lists both.
 - Use a **before → after** pair wherever the PR has one; a single picture only when there is no "before".
-- Technické is complete and structured too: versions as `old → new`, read from `package.json`,
-  `requirements.txt` and the Dockerfile at both ends of the range, never from memory. Security fixes say
-  plainly what was exposed.
+- Technické is complete and structured too: versions as `old → new`, read at both ends of the range, never
+  from memory: FE from `package.json`, BE from `Pipfile.lock` (the image runs `pipenv sync`;
+  `requirements.txt` can drift) and the Python version from `docker/webstrom-backend.dockerfile`.
+- Security fixes say plainly what was exposed. If personal data was readable, ask the person whether
+  anyone needs telling beyond the notes (GDPR); that decision is theirs, not the notes'.
 - Slovak, tykanie, no jargon outside Technické (no "RA", "endpoint", "N+1"). Leave out empty sections.
 
 ## 5. Publish: a draft first, the release only on an explicit yes
 
 A draft release is visible only to people with push access, notifies no one and creates no tag, so it is
-the place to check the rendering:
+the place to check the rendering. First look for an existing one with the same title, draft or published
+(`gh api repos/ZdruzenieSTROM/webstrom-frontend/releases --jq '.[] | [.id, .name, .draft] | @tsv'`): a draft
+has no tag, so `gh release view <tag>` doesn't find it. If it exists, update its body (below) rather than
+create a second one. Otherwise:
 
 ```bash
 gh release create novinky-<yyyy-mm> -R ZdruzenieSTROM/webstrom-frontend --draft \
@@ -142,7 +166,7 @@ gh release create novinky-<yyyy-mm> -R ZdruzenieSTROM/webstrom-frontend --draft 
 
 The tags mark the **prod** commits (the `headSha` of the last successful `deploy-prod.yml` run), not
 `master`: PRs under Čoskoro are past the tag, so the next run gathers them again and moves them into their
-section. `--target` needs the full SHA. Update the body with
+section. `--target` needs the full SHA. Update an existing release's body with
 `gh api -X PATCH repos/ZdruzenieSTROM/webstrom-frontend/releases/<id> -F body=@…/release.md`.
 The draft's page needs a GitHub login. Open every `<details>` and check that every image's `naturalWidth`
 is > 0 in a browser that is signed in to GitHub.

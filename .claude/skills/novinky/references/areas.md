@@ -13,8 +13,8 @@ the participant it belongs to as **Riešiteľ**.
 | **Pre účastníkov** | participants, parents, teachers | the public site: Zadania, Poradie, Minulé ročníky, Akcie, Kalendár, Profil, Registrácia, odovzdávanie riešení |
 | **Opravovanie** | vedúci who grade | `/{seminar}/admin/opravovanie`, `/admin/opravit-ulohu`: grading, points, corrected-solution uploads |
 | **Admin** | vedúci who run the seminar | react-admin at `/admin` |
-| **Pripravujeme** | anyone curious | backend support for a feature the site doesn't show yet |
-| **Technické** | anyone curious | `####` Bezpečnosť, Aktualizácie (`old → new`), Server a nasadzovanie, Monitoring chýb, Vývoj; no screenshots |
+| **Pripravujeme** | anyone curious | backend support for a feature the site doesn't show yet; no subheaders |
+| **Technické** | anyone curious | `####` Bezpečnosť, Aktualizácie (`old → new`), Server a nasadzovanie, Vyhľadávače (sitemap, robots, status codes for crawlers), Monitoring chýb, Vývoj; no screenshots |
 | **Čoskoro** | proposal for the person running the skill | merged but not on prod yet — they decide whether to wait, drop it, or keep it |
 
 Speed is user-facing: a faster page goes under the section of the people who load it, with the number
@@ -29,8 +29,11 @@ Prefer these; add a new one only when nothing fits.
 - Pre účastníkov: `Zadania`, `Odovzdávanie riešení`, `Poradie`, `Minulé ročníky`, `Akcie`, `Kalendár`,
   `Profil`, `Registrácia`, `Celá stránka` (navigation, loading, layout everywhere)
 - Opravovanie: `Body`, `Opravené riešenia (ZIP)`, `Diskusia k úlohám`, `Administrácia semestra`
-- Admin: `Celý admin` (menu, language, behaviour shared by every form and list), then the resource as the
-  menu shows it (`Úlohy`, `Série`, `Semestre`, `Riešenia`, `Registrácie do aktivít a profily`, `Novinky`, …)
+- Admin: `Celý admin` (menu, language, behaviour shared by every form and list, and a change spanning
+  several resources), then the resource as the menu shows it (`Úlohy`, `Série`, `Semestre`, `Riešenia`,
+  `Registrácie do aktivít a profily`, `Novinky`, …), and `Django admin` for `/django-admin`
+- `Minulé ročníky` is the seminar archive (`/{seminar}/archiv`); past years of a competition on its own page
+  (`/{seminar}/akcie/<name>`) go under `Akcie`.
 
 A change for vedúci that sits on a public page (moderating the discussion under Zadania) goes under
 Opravovanie or Admin, with the page in the subheader.

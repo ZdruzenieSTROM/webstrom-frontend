@@ -16,7 +16,8 @@ In draft.md a bullet's pictures are one indented line under it:
   📷 a.png → b.png     before / after
 Each such line becomes a collapsed <details> block, so the list stays readable as text.
 Everything from the first `---` line on (the review notes) is left out.
-Prints the image files it used, one per line, to stderr — upload exactly those.
+Prints the pictures it used, one per line, to stderr. A picture with no URL in the map renders as
+`MISSING:<name>` and is listed again on stderr, so the notes can be reviewed before anything is uploaded.
 """
 import json
 import re
@@ -45,14 +46,14 @@ def refs(match):
 
 # The release title already says it; a `# ` heading would repeat it.
 draft = re.sub(r'\A# .*\n+', '', (run / 'draft.md').read_text().split('\n---\n')[0].rstrip('\n'))
-used = []
+used, missing = [], []
 
 
 def img(name, width):
-    if name not in urls:
-        sys.exit(f'no hosted URL for {name} in the images map')
     used.append(name)
-    return f'<img width="{width}" src="{urls[name]}" />'
+    if name not in urls:
+        missing.append(name)
+    return f'<img width="{width}" src="{urls.get(name, "MISSING:" + name)}" />'
 
 
 def pictures(line):
@@ -69,3 +70,5 @@ def pictures(line):
 out = [pictures(l) if re.match(r'^\s+📷', l) else re.sub(r' *\{([^{}]*#[^{}]*)\}$', refs, l) for l in draft.split('\n')]
 print('\n'.join(out))
 print('\n'.join(used), file=sys.stderr)
+if missing:
+    print('MISSING (no hosted URL yet): ' + ' '.join(missing), file=sys.stderr)
