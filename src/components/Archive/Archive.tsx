@@ -5,7 +5,8 @@ import {FC, useState} from 'react'
 
 import {apiOptions} from '@/api/api'
 import {Button} from '@/components/Clickable/Button'
-import {Event, PublicationTypes} from '@/types/api/competition'
+import {Event} from '@/types/api/competition'
+import {getLeafletPublication, MAGAZINE_ORDER} from '@/utils/getLeafletPublication'
 import {useSeminarInfo} from '@/utils/useSeminarInfo'
 
 import {ArchiveButton, ArchiveRow} from './ArchiveRow'
@@ -32,15 +33,6 @@ const getResultsUrl = (eventYear: number, eventSeason: number) => {
 
 const getProblemsUrl = (eventYear: number, eventSeason: number, seriesOrder: 1 | 2) => {
   return `../zadania/${eventYear}/${getSeasonSlug(eventSeason)}/${seriesOrder}`
-}
-
-// BE convention: LEAFLET (id=4) is overloaded — order=1 is the season magazine ("Časopis"),
-// order=2 is solutions of series 1 and order=3 is solutions of series 2. PublicationTypes.SOLUTIONS
-// exists in the schema but is intentionally unused here.
-const getLeafletPublication = (event: Event, order: number) => {
-  return event.publication_set.find(
-    (publication) => publication.publication_type === PublicationTypes.LEAFLET.id && publication.order === order,
-  )
 }
 
 const getYearGroups = (eventList: Event[]): YearGroup[] => {
@@ -98,9 +90,9 @@ export const Archive: FC = () => {
           <AccordionDetails sx={{p: 0}}>
             <Stack gap={1}>
               {group.events.map((event) => {
-                const seasonLeaflet = getLeafletPublication(event, 1)
-                const firstSeriesLeaflet = getLeafletPublication(event, 2)
-                const secondSeriesLeaflet = getLeafletPublication(event, 3)
+                const seasonLeaflet = getLeafletPublication(event.publication_set, MAGAZINE_ORDER)
+                const firstSeriesLeaflet = getLeafletPublication(event.publication_set, 2)
+                const secondSeriesLeaflet = getLeafletPublication(event.publication_set, 3)
                 const firstGallery = event.galleries[0]
 
                 return (
