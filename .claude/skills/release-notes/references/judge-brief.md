@@ -20,7 +20,7 @@ A PR with effects in two places (for vedúci and for participants) gets one obje
 (admin: `src/components/Admin/translations/sk_SK.ts`). Be concrete ("termín sa dá nastaviť na 23:59:59, nie
 len 23:59:00"), use numbers the PR measured, and never guess an effect — mark low confidence instead.
 
-Write a JSON array to `<dir>/judged-<part>.json`, one object per PR:
+Write a JSON array to `<dir>/judged-<part>.json`, every PR of your part in it at least once:
 
 ```json
 {"repo": "", "number": 0, "title": "", "onProd": true,

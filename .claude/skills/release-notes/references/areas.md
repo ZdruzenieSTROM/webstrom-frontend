@@ -13,9 +13,9 @@ the participant it belongs to as **Riešiteľ**.
 | **Pre účastníkov** | participants, parents, teachers | the public site: Zadania, Poradie, Minulé ročníky, Akcie, Kalendár, Profil, Registrácia, odovzdávanie riešení |
 | **Opravovanie** | vedúci who grade | `/{seminar}/admin/opravovanie`, `/admin/opravit-ulohu`: grading, points, corrected-solution uploads |
 | **Admin** | vedúci who run the seminar | react-admin at `/admin` |
-| **Pripravujeme** | anyone curious | backend support for a feature the site doesn't show yet; no subheaders |
+| **Pripravujeme** | anyone curious | backend support for a feature the site doesn't show yet; no subheaders. The next notes check these again |
 | **Technické** | anyone curious | `####` Bezpečnosť, Aktualizácie (`old → new`), Server a nasadzovanie, Vyhľadávače (sitemap, robots, status codes for crawlers), Monitoring chýb, Vývoj; no screenshots |
-| **Čoskoro** | proposal for the person running the skill | merged but not on prod yet — they decide whether to wait, drop it, or keep it |
+| **Čoskoro** | proposal for the person running the skill | merged but not on prod yet — they decide whether to wait, drop it, or keep it. The next notes check these again |
 
 Speed is user-facing: a faster page goes under the section of the people who load it, with the number
 (`1646 → 6` database queries is a developer number; say what the reader feels if the PR measured it —
