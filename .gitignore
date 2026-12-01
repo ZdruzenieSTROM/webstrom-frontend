@@ -36,3 +36,6 @@ tsconfig.tsbuildinfo
 # AI
 .playwright-mcp
 .omc
+
+# release-notes skill output
+/.release-notes
