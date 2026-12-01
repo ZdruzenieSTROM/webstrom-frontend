@@ -99,7 +99,8 @@ Into `.release-notes/<yyyy-mm-dd>/`:
   `MISSING:<name>` and is listed on stderr, so the notes can be reviewed before uploading; a release body
   must not contain `MISSING:`.
 - `discord.md`: one message (under 2000 characters, counted with the final release link, which alone is
-  ~90) for the many who read only Discord. A `##` title
+  ~90) for the many who read only Discord. Count characters, not bytes: `LC_ALL=en_US.UTF-8 wc -m`, because
+  without a UTF-8 locale `wc -m` returns bytes, ~150 more for a Slovak message. A `##` title
   with 🌲, one line of intro with the count of PRs and of people behind them (from `prs.json`, bots like
   Dependabot left out: `jq '[.[] | select(.author | startswith("app/") | not)] | length, ([.[].author] |
   unique | length)'`), then `###` sections with an emoji: 👩‍🎓 Pre účastníkov, ✏️ Opravovanie,
