@@ -23,7 +23,10 @@ The range starts at the latest `release-notes-*` tag in each repo (the prod comm
 covered) and ends at `master`; pass refs only for a different start. Each PR is marked `PROD` or `master` by
 whether the last successful `deploy-prod.yml` run contains it. `.release-notes/` is gitignored.
 
-- A `NOT A PR` line is a commit pushed straight to `master`: judge it from its diff like the others.
+- **Nothing new on prod** (the script says so): tell the person and stop. There is nothing to announce yet.
+- A `NOT A PR` line is a commit pushed straight to `master` (`number: null` in `prs.json`): judge it from its
+  diff like the others; its bullet has no reference.
+- "prod is behind the start" means a rollback: ask the person, don't work around it.
 - `range.json` keeps the `since` / `prod` / `master` SHAs of this moment. Versions and tags later use those,
   not a fresh lookup. Gathering again replaces both files; judge only PRs you haven't judged yet.
 
@@ -31,7 +34,8 @@ Then read what the previous notes promised:
 `gh release view <latest tag> -R ZdruzenieSTROM/webstrom-frontend --json body -q .body`, the **Pripravujeme** and
 **Čoskoro** sections. Check each item against prod. One that works now becomes a bullet in its section and
 lists its old PRs too: a half that was already on prod last time is before the tag, so it is not gathered again.
-One that still doesn't work stays where it was.
+One that still doesn't work is repeated in the new notes, as the next run reads only those. For an update of
+sent notes (section 6) the same text is what you edit.
 
 ## 2. Judge every PR — none skipped, FE and BE alike
 
@@ -46,8 +50,12 @@ don't say what a user sees, the diff (`gh pr diff <n> -R ZdruzenieSTROM/<repo>`)
 - **several effects** — a PR that changes things for two audiences (a LaTeX import for vedúci that also
   fixes formulas participants see) gets one bullet in each place.
 - **section and area** — `references/areas.md`.
-- **pairing** — a BE PR that exists for a FE feature folds into that FE bullet (link both). A feature whose
-  FE or BE half is not on prod goes to Čoskoro, even if the other half is.
+- **pairing** — a BE PR that exists for a FE feature folds into that FE bullet (link both). Look up every PR
+  the body says it depends on, also one that isn't merged and so not in `prs.json`. A feature whose FE or BE half
+  is not on prod goes to Čoskoro, even if the other half is. With one half on prod the item may not be left
+  out: that half is behind the new tag, and only the published Čoskoro or Pripravujeme leads the next run to it.
+- **security** — a fix that isn't on prod, whole, appears **nowhere**: not in Čoskoro, not in Discord. The hole is
+  still open. Name it only in the review notes; the next run announces it.
 - **screenshot** — reuse an image from the PR body when it shows the final state; otherwise note what to
   capture and where (below). None for Technické.
 - **drop** — pure internal work (refactors, CI, agent docs) that no one outside the repo notices goes into
@@ -57,7 +65,8 @@ don't say what a user sees, the diff (`gh pr diff <n> -R ZdruzenieSTROM/<repo>`)
   drop the fix and describe the feature as it ends up. A version bump overtaken by a later one, or a PR
   superseded by another, folds into the later one.
 
-With many PRs, split `prs.json` into FE-on-prod, FE-master-only and BE parts and give each to a
+With many PRs, split `prs.json` into FE-on-prod, FE-master-only and BE parts
+(`jq '[.[] | select(.repo == "webstrom-frontend" and .onProd)]' prs.json > part-fe-prod.json`, …) and give each to a
 parallel subagent with `references/judge-brief.md`; each writes `judged-<part>.json`. Merge them
 (`jq -s add judged-*.json > judged.json`) and check that no PR of `prs.json` is missing from it, then pair,
 fold and write. The judges' open questions go into the review notes, not into the text. A dozen PRs or fewer
@@ -68,14 +77,15 @@ need no subagents.
 Own captures go to `.release-notes/<yyyy-mm-dd>/img/`; their names are the keys in `images.json` and in the `📷`
 lines (`fe-946.png`, `fe-940-before`). Pictures reused from a PR need no file.
 
-- Reused from a PR: its `user-attachments` URL goes straight into `images.json`; a local copy is only
-  needed to look at it.
+- Reused from a PR: its `user-attachments` URL goes into `images.json`. Open it first like any other picture:
+  it must show the final state and nothing about real people.
 - Capture read-only views on **prod** (strom.sk) — never type into a field or save there. Anything that needs
   input, a save or a dialog: **test.strom.sk**, with throwaway data, and say what was created.
 - Crop to the part that changed; one image per bullet, two for a before/after.
 - Public pages: headless Chrome writes a file directly (`<chrome>` is the binary of your system, on macOS
   `/Applications/Google Chrome.app/Contents/MacOS/Google Chrome`):
-  `<chrome> --headless=new --hide-scrollbars --window-size=1280,900 --virtual-time-budget=8000 --user-data-dir="$(mktemp -d)" --screenshot="$PWD/img/<name>.png" <url>`.
+  `<chrome> --headless=new --hide-scrollbars --window-size=1280,900 --virtual-time-budget=8000 --user-data-dir="$(mktemp -d)" --screenshot="$PWD/.release-notes/<yyyy-mm-dd>/img/<name>.png" <url>`
+  (from the repo root; `mkdir -p` the folder first).
 - Logged-in views: a browser the person is already signed in to; never log in yourself. In the Claude desktop
   app that is the browser pane: show it first (hidden, it renders nothing), take a `computer` screenshot at
   `scale: 1` and copy the JPG its result names (`[Image: source: …]`). With no such session, list the admin
@@ -96,14 +106,14 @@ release is complete and the Discord message is short.
 
 Into `.release-notes/<yyyy-mm-dd>/`:
 
-- `draft.md`: the release notes (format below), then `---` and **review notes**: calls to check, what
-  was dropped or folded, which bullets have no picture and why.
+- `draft.md`: the release notes (format below), then a `---` line and the **review notes**, which stay private:
+  calls to check, what was dropped or folded, which bullets have no picture and why.
 - `images.json`: `{"<name>": "<hosted URL>"}`. A picture from a PR keeps that PR's `user-attachments`
   URL. Own captures are uploaded the way `AGENTS.md` § Screenshots in PRs says (`gh pr edit|comment
   --attach`, gh ≥ 2.99) as a comment on the PR whose change the picture shows (`gh pr comment <n>
   --attach`), where it also documents that change. Uploads are public and permanent: check every image for
   personal data first, and upload only after the person agreed to the picture.
-- `release.md`: `scripts/render.py .release-notes/<yyyy-mm-dd> .release-notes/<yyyy-mm-dd>/images.json > …/release.md`.
+- `release.md`: `.claude/skills/release-notes/scripts/render.py .release-notes/<yyyy-mm-dd> .release-notes/<yyyy-mm-dd>/images.json > …/release.md`.
   It drops the review notes and the `# ` title, expands `{fe#903 be#657}` into PR links and the authors'
   @handles, and turns each `📷` line into a collapsed block. A picture with no hosted URL yet renders as
   `MISSING:<name>` and is listed on stderr, so the notes can be reviewed before uploading; a release body
@@ -148,15 +158,22 @@ Format of `draft.md`:
 #### Aktualizácie
 - Next.js 16.0.7 → 16.4.6, React 19.2.1 → 19.3.1. {fe#880}
 #### Server a nasadzovanie
+#### Vyhľadávače
+#### AI asistenti
 #### Monitoring chýb
 #### Vývoj
 
 ## Čoskoro
 - … (only while something is merged but not on prod; a proposal for the person running this)
+
+---
+
+Review notes
 ```
 
 - `####` subheaders are the page or part of the site the change lives on (`references/areas.md`).
-- Every bullet ends with its PRs in `{…}`; a change made of a FE and a BE PR lists both.
+- Every bullet ends with its PRs, `{fe#938 be#679}`; `render.py` lists bullets without any, so check those are
+  meant.
 - Every `📷` line ends with an alt text in quotes: what the picture shows, for people who can't see it.
 - Use a **before → after** pair wherever the PR has one; a single picture only when there is no "before".
 - Technické is complete and structured too: versions as `old → new`, read at `since` and `prod` of
@@ -170,8 +187,8 @@ Format of `draft.md`:
 ## 5. Publish: a draft first, the release only on an explicit yes
 
 A draft release is visible only to people with push access, notifies no one and creates no tag, so it is
-the place to check the rendering. If one exists for these notes (`gh release view release-notes-<yyyy-mm-dd>` finds
-a draft by its pending tag too), update it. Otherwise:
+the place to check the rendering. If one exists for these notes (`gh release list -R
+ZdruzenieSTROM/webstrom-frontend`, maybe under an earlier day's tag), update it. Otherwise:
 
 ```bash
 gh release create release-notes-<yyyy-mm-dd> -R ZdruzenieSTROM/webstrom-frontend --draft \
@@ -208,14 +225,15 @@ do it.
 
 1. **Gather** into a new folder with the defaults: the range is what was deployed or merged since the sent notes.
    Judge it as in section 2.
-2. **Render the new bullets only:** a `draft.md` with just them, through `render.py`.
-3. **Merge them into the published text:** `gh release view <tag> -R ZdruzenieSTROM/webstrom-frontend --json body
-   -q .body > release.md`, each bullet in its section and subheader as if it had always been there. A change to
+2. **Render the new bullets only:** a `draft.md` with just them and the closing `---`, through `render.py`.
+3. **Merge them into the published text** in that folder: `gh release view <tag> -R
+   ZdruzenieSTROM/webstrom-frontend --json body -q .body > .release-notes/<yyyy-mm-dd>/release.md`, each bullet in its section and subheader as if it had always been there. A change to
    something already listed edits that bullet. Čoskoro and Pripravujeme items that work now move to their
-   section. Put `_Doplnené <d. m. yyyy>_` on the first line.
+   section. Put `_Doplnené <d. m. yyyy>_` on the first line, replacing an earlier one. Diff against the published text:
+   nothing unrelated may change.
 4. **Two Discord texts**, the person chooses:
-   - `discord.md`: the full message, updated; ask for the sent text, it exists only in Discord. Its author can
-     edit it in place.
+   - `discord.md`: the full message, updated; ask for the sent text, it exists only in Discord. Keep its
+     counts, they are those of the sent notes. Its author can edit it in place.
    - `discord-update.md`: only the new changes ("Doplnenie k novinkám z <d. m.>: …") with the release link,
      for anyone else to post in the thread or as a new message.
 5. **On an explicit yes**, `gh release edit <tag> -R ZdruzenieSTROM/webstrom-frontend --notes-file …/release.md`,

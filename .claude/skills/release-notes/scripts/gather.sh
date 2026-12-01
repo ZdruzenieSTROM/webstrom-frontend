@@ -28,19 +28,21 @@ latest_tag() {
   gh api "repos/$ORG/$1/git/matching-refs/tags/release-notes-" --jq '[.[].ref | sub("refs/tags/"; "")] | sort | last // empty'
 }
 
-# The last successful prod deploy is what prod runs; deploys are workflow_dispatch on master, so its headSha is it.
+# What prod runs is the headSha of the deploy that started last. Re-running an old deploy, the way to roll back,
+# keeps its place in the list, so the newest one listed is not it.
 prod_sha() {
-  gh run list -R "$ORG/$1" --workflow deploy-prod.yml --status success -L 1 --json headSha --jq '.[0].headSha'
+  local sha
+  sha=$(gh run list -R "$ORG/$1" --workflow deploy-prod.yml --status success -L 50 --json headSha,startedAt --jq 'max_by(.startedAt).headSha // empty') || return 1
+  [[ -n $sha ]] || { echo "$1: no successful prod deploy found" >&2; return 1; }
+  echo "$sha"
 }
 
 # Commits are read through the API, not a local checkout, so the script works from any worktree and for
 # the backend without a fetch. Without --paginate, compare silently stops at 250 commits.
-range_prs() { # repo base head -> "sha<TAB>pr" for each squash-merged PR commit
+range_commits() { # repo base head -> "sha<TAB>pr" per commit; pr is "-" for one pushed without a PR
   local commits
   commits=$(gh api --paginate "repos/$ORG/$1/compare/$2...$3?per_page=100" --jq '.commits[] | [.sha, (.commit.message | split("\n")[0])] | @tsv') || return 1
-  # A commit pushed without a PR has no "(#N)"; say so instead of leaving it out silently.
-  grep -vE '\(#[0-9]+\)$' <<<"$commits" | sed "/^$/d; s/^/NOT A PR, judge it by hand: $1 /" >&2 || true
-  sed -nE 's/^([0-9a-f]+)\t.*\(#([0-9]+)\)$/\1\t\2/p' <<<"$commits"
+  sed -nE -e 's/^([0-9a-f]+)\t.*\(#([0-9]+)\)$/\1\t\2/p' -e t -e 's/^([0-9a-f]+)\t.*$/\1\t-/p' <<<"$commits"
 }
 
 on_prod() { # repo sha prodsha -> true if sha is an ancestor of (or equal to) prodsha
@@ -51,17 +53,27 @@ on_prod() { # repo sha prodsha -> true if sha is an ancestor of (or equal to) pr
 }
 
 collect() { # repo since
-  local repo=$1 since=$2 since_sha prod master prs sha pr deployed
+  local repo=$1 since=$2 since_sha prod master commits sha pr deployed
   since_sha=$(gh api "repos/$ORG/$repo/commits/$since" --jq .sha)
   prod=$(prod_sha "$repo")
   master=$(gh api "repos/$ORG/$repo/commits/master" --jq .sha)
   echo "$repo: $since (${since_sha:0:7})..master (${master:0:7}), prod ${prod:0:7}" >&2
+  [[ $(on_prod "$repo" "$since_sha" "$prod") == true ]] ||
+    { echo "$repo: prod ${prod:0:7} is behind the start ${since_sha:0:7} (a rollback, or a failed lookup): ask the person" >&2; return 1; }
   jq -n --arg repo "$repo" --arg since "$since_sha" --arg prod "$prod" --arg master "$master" \
-    '{($repo): {since: $since, prod: $prod, master: $master}}' > "$OUT/range.$repo.json"
-  prs=$(range_prs "$repo" "$since_sha" "$master")
-  [[ -n $prs ]] || return 0
+    '{($repo): {since: $since, prod: $prod, master: $master}}' > "$TMP/range.$repo.json"
+  commits=$(range_commits "$repo" "$since_sha" "$master")
+  [[ -n $commits ]] || return 0
   while IFS=$'\t' read -r sha pr; do
     deployed=$(on_prod "$repo" "$sha" "$prod")
+    if [[ $pr == - ]]; then
+      gh api "repos/$ORG/$repo/commits/$sha" | jq --arg repo "$repo" --argjson onProd "$deployed" '{
+          repo: $repo, number: null, title: (.commit.message | split("\n")[0]), url: .html_url, sha, onProd: $onProd,
+          mergedAt: .commit.committer.date, author: (.author.login // .commit.author.name), labels: [],
+          body: .commit.message, images: [], files: [.files[] | "\(.filename) +\(.additions)/-\(.deletions)"], closes: []
+        }'
+      continue
+    fi
     gh pr view "$pr" -R "$ORG/$repo" \
       --json number,title,body,author,mergedAt,labels,url,files,closingIssuesReferences |
       jq --arg repo "$repo" --arg sha "$sha" --argjson onProd "$deployed" '{
@@ -71,7 +83,7 @@ collect() { # repo since
           files: [.files[] | "\(.path) +\(.additions)/-\(.deletions)"],
           closes: [.closingIssuesReferences[] | {repo: .repository.name, number}]
         }'
-  done <<<"$prs"
+  done <<<"$commits"
 }
 
 FE_SINCE=${2:-$(latest_tag webstrom-frontend)}
@@ -83,22 +95,25 @@ if [[ $# -lt 3 && $FE_SINCE != "$BE_SINCE" ]]; then
   exit 1
 fi
 
+# Built aside and moved in at the end: a run that stops halfway must not leave a shorter prs.json to publish from.
+TMP=$(mktemp -d)
+trap 'rm -rf "$TMP"' EXIT
 # One after the other rather than piped together, so a failure in either stops the run.
-collect webstrom-frontend "$FE_SINCE" > "$OUT/prs.raw.jsonl"
-collect webstrom-backend "$BE_SINCE" >> "$OUT/prs.raw.jsonl"
-jq -s add "$OUT/range.webstrom-frontend.json" "$OUT/range.webstrom-backend.json" > "$OUT/range.json"
-rm "$OUT/range.webstrom-frontend.json" "$OUT/range.webstrom-backend.json"
+collect webstrom-frontend "$FE_SINCE" > "$TMP/raw.jsonl"
+collect webstrom-backend "$BE_SINCE" >> "$TMP/raw.jsonl"
+jq -s add "$TMP/range.webstrom-frontend.json" "$TMP/range.webstrom-backend.json" > "$TMP/range.json"
 
 # Attach each closed issue's title, body and comments: the issue is often where the "why" lives.
-jq -c . "$OUT/prs.raw.jsonl" | while read -r p; do
+jq -c . "$TMP/raw.jsonl" | while read -r p; do
   issues='[]'
   for ref in $(jq -r '.closes[] | "\(.repo)#\(.number)"' <<<"$p"); do
     issues=$(jq --argjson i "$(gh issue view "${ref#*#}" -R "$ORG/${ref%#*}" --json number,title,body,comments \
       --jq '{number, title, body, comments: [.comments[] | "\(.author.login): \(.body)"]}')" '. + [$i]' <<<"$issues")
   done
   jq --argjson i "$issues" '.issues = $i' <<<"$p"
-done | jq -s . > "$OUT/prs.json"
-rm "$OUT/prs.raw.jsonl"
+done | jq -s . > "$TMP/prs.json"
+mv "$TMP/prs.json" "$TMP/range.json" "$OUT/"
 
-jq -r '.[] | "\(if .onProd then "PROD  " else "master" end) \(if .repo == "webstrom-frontend" then "fe" else "be" end)#\(.number) img=\(.images | length) issues=\([.issues[].number] | join(",")) \(.title)"' "$OUT/prs.json"
-jq -r '[.[] | select(.onProd and (.author | startswith("app/") | not))] | "on prod: \(length) PRs by \([.[].author] | unique | length) people (bots left out)"' "$OUT/prs.json"
+jq -r '.[] | "\(if .onProd then "PROD  " else "master" end) \(if .repo == "webstrom-frontend" then "fe" else "be" end)\(if .number then "#\(.number)" else "@\(.sha[0:7]) NOT A PR" end) img=\(.images | length) issues=\([.issues[].number] | join(",")) \(.title)"' "$OUT/prs.json"
+jq -e 'any(.onProd)' "$OUT/prs.json" > /dev/null || echo "nothing new on prod"
+jq -r '[.[] | select(.onProd and (.author | startswith("app/") | not))] | "on prod: \(length) changes by \([.[].author] | unique | length) people (bots left out)"' "$OUT/prs.json"
